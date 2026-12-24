@@ -1,5 +1,5 @@
 'use client';
-import {useEffect,useState} from 'react';
+import {useEffect,useMemo,useState} from 'react';
 import {useRouter,useSearchParams} from 'next/navigation';
 import Link from 'next/link';
 
@@ -10,23 +10,92 @@ const api=async(url,opts={})=>{
   return data;
 };
 
+/* ---------- inline SVG icons (no emoji, no icon font) ---------- */
+const I={
+  grid:<><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></>,
+  post:<><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h8"/></>,
+  folder:<><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></>,
+  chat:<><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/><path d="M8 11h8M8 14h5"/></>,
+  image:<><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M3 18l5-5 4 4 3-3 6 6"/></>,
+  gear:<><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.5 4.5l2 2M17.5 17.5l2 2M19.5 4.5l-2 2M6.5 17.5l-2 2"/></>,
+  search:<><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></>,
+  plus:<path d="M12 5v14M5 12h14"/>,
+  edit:<><path d="M16 4l4 4L8 20H4v-4z"/></>,
+  trash:<><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></>,
+  eye:<><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></>,
+  logout:<><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></>,
+  check:<path d="M4 12.5l5 5L20 6.5"/>,
+  clock:<><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></>,
+  menu:<path d="M4 7h16M4 12h16M4 17h16"/>,
+  external:<><path d="M14 4h6v6M20 4L10 14M9 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-4"/></>,
+  copy:<><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></>,
+  upload:<><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></>,
+};
+const Icon=({n,s=19})=><svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{I[n]}</svg>;
+
+function LogoMark({size=40}){
+  return <svg width={size} height={size} viewBox="0 0 48 48" role="img" aria-label="Take Pets Care logo">
+    <rect width="48" height="48" rx="13" fill="#0f766e"/>
+    <g fill="#fff7ed">
+      <path d="M14 20 L15.5 10 L22 16 Z"/><path d="M34 20 L32.5 10 L26 16 Z"/>
+      <ellipse cx="24" cy="27" rx="11" ry="9.5"/>
+      <circle cx="20" cy="26" r="1.7" fill="#0b3b36"/><circle cx="28" cy="26" r="1.7" fill="#0b3b36"/>
+      <path d="M22.6 30.5 Q24 32 25.4 30.5" stroke="#0b3b36" strokeWidth="1.6" fill="none" strokeLinecap="round"/>
+    </g>
+    <circle cx="40" cy="8" r="3.6" fill="#e2725b"/>
+  </svg>;
+}
+
+/* ---------- auth pages (polished split panel) ---------- */
+function AuthShell({title,sub,children}){
+  return <div className="authWrap">
+    <aside className="authSide">
+      <div className="authBrand"><LogoMark size={46}/><div><strong>Take Pets Care</strong><small>INDOOR CAT CARE, MADE SIMPLE</small></div></div>
+      <div className="authPitch">
+        <h2>Welcome back.</h2>
+        <p>Manage posts, categories, comments and media for your indoor cat care guides — all in one place.</p>
+        <ul>
+          <li><Icon n="check" s={16}/> Publish &amp; schedule guides</li>
+          <li><Icon n="check" s={16}/> SEO title &amp; description per post</li>
+          <li><Icon n="check" s={16}/> Comment moderation with spam protection</li>
+        </ul>
+      </div>
+      <p className="authFoot">Admin area · takepetscare.com</p>
+    </aside>
+    <main className="authMain">
+      <div className="authCard">
+        <div className="authCardLogo"><LogoMark size={44}/></div>
+        <h1>{title}</h1>
+        {sub&&<p className="adminMuted">{sub}</p>}
+        {children}
+      </div>
+    </main>
+  </div>;
+}
+
 export function LoginForm(){
   const router=useRouter();
   const [email,setEmail]=useState('');const [password,setPassword]=useState('');
   const [error,setError]=useState('');const [busy,setBusy]=useState(false);
+  const [show,setShow]=useState(false);
   const submit=async e=>{e.preventDefault();setBusy(true);setError('');
     try{await api('/api/admin/login',{method:'POST',body:JSON.stringify({email,password})});
       router.push('/admin');router.refresh();}
     catch(err){setError(err.message);}setBusy(false);};
-  return <form className="adminCard" onSubmit={submit}>
-    <h1>Dashboard login</h1>
-    <p className="adminMuted">Take Pets Care admin only.</p>
-    <label>Email<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} autoComplete="username"/></label>
-    <label>Password<input type="password" required value={password} onChange={e=>setPassword(e.target.value)} autoComplete="current-password"/></label>
-    {error&&<p className="adminError">{error}</p>}
-    <button className="adminBtn" disabled={busy}>{busy?'Signing in…':'Sign in'}</button>
-    <p className="adminMuted"><Link href="/admin/forgot">Forgot password?</Link></p>
-  </form>;
+  return <AuthShell title="Dashboard login" sub="Sign in with your admin email and password.">
+    <form className="authForm" onSubmit={submit}>
+      <label>Email address
+        <input type="email" required value={email} onChange={e=>setEmail(e.target.value)} autoComplete="username" placeholder="you@example.com"/></label>
+      <label>Password
+        <span className="pwWrap">
+          <input type={show?'text':'password'} required value={password} onChange={e=>setPassword(e.target.value)} autoComplete="current-password" placeholder="Your password"/>
+          <button type="button" className="pwToggle" onClick={()=>setShow(!show)}>{show?'Hide':'Show'}</button>
+        </span></label>
+      {error&&<p className="adminError" role="alert">{error}</p>}
+      <button className="adminBtn wide" disabled={busy}>{busy?'Signing in…':'Sign in to dashboard'}</button>
+      <p className="authLinks"><Link href="/admin/forgot">Forgot password?</Link><span aria-hidden="true">·</span><Link href="/">Back to website</Link></p>
+    </form>
+  </AuthShell>;
 }
 
 export function ForgotForm(){
@@ -36,15 +105,15 @@ export function ForgotForm(){
     try{const d=await api('/api/admin/forgot',{method:'POST',body:JSON.stringify({email})});
       setMsg(d.message);setDemoLink(d.demoLink||'');}
     catch(err){setMsg(err.message);}setBusy(false);};
-  return <form className="adminCard" onSubmit={submit}>
-    <h1>Forgot password</h1>
-    <p className="adminMuted">Enter the admin email. We will email you a reset link (valid 1 hour).</p>
-    <label>Email<input type="email" required value={email} onChange={e=>setEmail(e.target.value)}/></label>
-    {msg&&<p className="adminOk">{msg}</p>}
-    {demoLink&&<p className="adminMuted">Demo mode (no SMTP yet): <a href={demoLink}>open reset link</a></p>}
-    <button className="adminBtn" disabled={busy}>{busy?'Sending…':'Email me a reset link'}</button>
-    <p className="adminMuted"><Link href="/admin/login">Back to login</Link></p>
-  </form>;
+  return <AuthShell title="Forgot password" sub="Enter the admin email. We will email you a reset link (valid 1 hour).">
+    <form className="authForm" onSubmit={submit}>
+      <label>Email address<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/></label>
+      {msg&&<p className="adminOk">{msg}</p>}
+      {demoLink&&<p className="adminMuted">Demo mode (no SMTP yet): <a href={demoLink}>open reset link</a></p>}
+      <button className="adminBtn wide" disabled={busy}>{busy?'Sending…':'Email me a reset link'}</button>
+      <p className="authLinks"><Link href="/admin/login">Back to login</Link></p>
+    </form>
+  </AuthShell>;
 }
 
 export function ResetForm(){
@@ -57,36 +126,49 @@ export function ResetForm(){
     try{await api('/api/admin/reset',{method:'POST',body:JSON.stringify({token,password})});
       setDone(true);setTimeout(()=>router.push('/admin/login'),1200);}
     catch(err){setError(err.message);}};
-  if(!token) return <div className="adminCard"><h1>Reset password</h1>
+  if(!token) return <AuthShell title="Reset password">
     <p className="adminError">No reset token in this link.</p>
-    <p><Link href="/admin/forgot">Ask for a new reset link</Link></p></div>;
-  return <form className="adminCard" onSubmit={submit}>
-    <h1>Set a new password</h1>
-    <label>New password (min 8 characters)
-      <input type="password" required minLength={8} value={password} onChange={e=>setPassword(e.target.value)} autoComplete="new-password"/></label>
-    <label>Confirm password
-      <input type="password" required value={confirm} onChange={e=>setConfirm(e.target.value)} autoComplete="new-password"/></label>
-    {error&&<p className="adminError">{error}</p>}
-    {done&&<p className="adminOk">Password changed. Taking you to login…</p>}
-    <button className="adminBtn">Save new password</button>
-  </form>;
+    <p className="authLinks"><Link href="/admin/forgot">Ask for a new reset link</Link></p></AuthShell>;
+  return <AuthShell title="Set a new password" sub="Choose a strong password, at least 8 characters.">
+    <form className="authForm" onSubmit={submit}>
+      <label>New password<input type="password" required minLength={8} value={password} onChange={e=>setPassword(e.target.value)} autoComplete="new-password"/></label>
+      <label>Confirm password<input type="password" required value={confirm} onChange={e=>setConfirm(e.target.value)} autoComplete="new-password"/></label>
+      {error&&<p className="adminError" role="alert">{error}</p>}
+      {done&&<p className="adminOk">Password changed. Taking you to login…</p>}
+      <button className="adminBtn wide">Save new password</button>
+    </form>
+  </AuthShell>;
 }
 
+/* ---------- dashboard ---------- */
 const blank={title:'',slug:'',category:'health-and-wellness',excerpt:'',content:'',
   featured:'',alt:'',seoTitle:'',seoDescription:'',status:'draft',scheduledAt:''};
+const NAV=[
+  ['dashboard','Dashboard','grid'],
+  ['posts','Posts','post'],
+  ['categories','Categories','folder'],
+  ['comments','Comments','chat'],
+  ['media','Media','image'],
+  ['settings','Settings','gear'],
+];
+const TITLES={dashboard:'Dashboard',posts:'Posts',categories:'Categories',comments:'Comments',media:'Media library',settings:'Settings'};
 
 export function AdminApp({email}){
   const router=useRouter();
-  const [tab,setTab]=useState('posts');
+  const [tab,setTab]=useState('dashboard');
   const [posts,setPosts]=useState([]);const [cats,setCats]=useState([]);
   const [comments,setComments]=useState([]);
   const [form,setForm]=useState(null);const [msg,setMsg]=useState('');
   const [catForm,setCatForm]=useState({name:'',slug:'',desc:''});
+  const [query,setQuery]=useState('');const [statusFilter,setStatusFilter]=useState('all');
+  const [sideOpen,setSideOpen]=useState(false);const [loading,setLoading]=useState(true);
+  const [copied,setCopied]=useState('');
   const load=async()=>{
     const [p,c,cm]=await Promise.all([api('/api/admin/posts'),api('/api/admin/categories'),api('/api/admin/comments')]);
-    setPosts(p.posts);setCats(c.categories);setComments(cm.comments);};
-  useEffect(()=>{load().catch(e=>setMsg(e.message));},[]);
+    setPosts(p.posts);setCats(c.categories);setComments(cm.comments);setLoading(false);};
+  useEffect(()=>{load().catch(e=>{setMsg(e.message);setLoading(false);});},[]);
   const set=(k,v)=>setForm(f=>({...f,[k]:v}));
+  const go=t=>{setTab(t);setForm(null);setSideOpen(false);};
   const savePost=async e=>{e.preventDefault();setMsg('');
     try{
       if(form.originalSlug) await api('/api/admin/posts',{method:'PUT',body:JSON.stringify(form)});
@@ -96,11 +178,16 @@ export function AdminApp({email}){
   const delPost=async slug=>{if(!confirm('Delete this post permanently?'))return;
     try{await api(`/api/admin/posts?slug=${encodeURIComponent(slug)}`,{method:'DELETE'});
       setMsg('Post deleted.');await load();}catch(err){setMsg(err.message);}};
-  const upload=async e=>{const file=e.target.files?.[0];if(!file)return;
+  const uploadFile=async file=>{
     const fd=new FormData();fd.append('file',file);
     const res=await fetch('/api/admin/upload',{method:'POST',body:fd});
     const d=await res.json().catch(()=>({}));
-    if(res.ok) set('featured',d.url); else setMsg(d.error||'Upload failed.');};
+    if(!res.ok) throw new Error(d.error||'Upload failed.');
+    return d.url;};
+  const upload=async e=>{const file=e.target.files?.[0];if(!file)return;
+    try{set('featured',await uploadFile(file));}catch(err){setMsg(err.message);}};
+  const mediaUpload=async e=>{const file=e.target.files?.[0];if(!file)return;
+    try{const url=await uploadFile(file);setMsg(`Uploaded: ${url}`);setCopied(url);}catch(err){setMsg(err.message);}};
   const saveCat=async e=>{e.preventDefault();
     try{await api('/api/admin/categories',{method:'POST',body:JSON.stringify(catForm)});
       setCatForm({name:'',slug:'',desc:''});setMsg('Category added.');await load();}
@@ -113,80 +200,264 @@ export function AdminApp({email}){
       await load();}catch(err){setMsg(err.message);}};
   const logout=async()=>{await api('/api/admin/logout',{method:'POST'});
     router.push('/admin/login');router.refresh();};
+  const copy=async url=>{try{await navigator.clipboard.writeText(url);setCopied(url);}catch{setCopied(url);}};
 
-  return <div className="adminShell">
-    <div className="adminTop">
-      <strong>Take Pets Care — Dashboard</strong>
-      <span className="adminMuted">{email}</span>
-      <button className="adminBtn ghost" onClick={logout}>Log out</button>
-    </div>
-    <div className="adminTabs">
-      {[['posts',`Posts (${posts.length})`],['categories',`Categories (${cats.length})`],
-        ['comments',`Comments (${comments.length})`]].map(([id,label])=>
-        <button key={id} className={tab===id?'on':''} onClick={()=>setTab(id)}>{label}</button>)}
-    </div>
-    {msg&&<p className="adminOk">{msg}</p>}
+  const stats=useMemo(()=>({
+    total:posts.length,
+    published:posts.filter(p=>p.status==='published').length,
+    draft:posts.filter(p=>p.status==='draft').length,
+    scheduled:posts.filter(p=>p.status==='scheduled').length,
+    comments:comments.length,cats:cats.length,
+  }),[posts,comments,cats]);
+  const filtered=useMemo(()=>posts.filter(p=>
+    (statusFilter==='all'||p.status===statusFilter)&&
+    (!query||`${p.title} ${p.slug} ${p.category}`.toLowerCase().includes(query.toLowerCase()))
+  ),[posts,query,statusFilter]);
+  const catCounts=cats.map(c=>({...c,n:posts.filter(p=>p.category===c.slug).length}))
+    .sort((a,b)=>b.n-a.n);
+  const maxCat=Math.max(1,...catCounts.map(c=>c.n));
+  const media=[...new Map(posts.filter(p=>p.featured).map(p=>[p.featured,p])).values()];
+  const catName=slug=>cats.find(c=>c.slug===slug)?.name||slug;
+  const counts={posts:stats.total,categories:stats.cats,comments:stats.comments};
 
-    {tab==='posts'&&!form&&<>
-      <button className="adminBtn" onClick={()=>setForm({...blank})}>+ New post</button>
-      <table className="adminTable"><thead><tr>
-        <th>Title</th><th>Category</th><th>Status</th><th>Date</th><th></th></tr></thead>
-        <tbody>{posts.map(p=><tr key={p.slug}>
-          <td>{p.title}<br/><small className="adminMuted">/{p.slug}</small></td>
-          <td>{cats.find(c=>c.slug===p.category)?.name||p.category}</td>
-          <td><span className={`adminBadge ${p.status}`}>{p.status}</span>
-            {p.status==='scheduled'&&p.scheduledAt&&<><br/><small>{p.scheduledAt.replace('T',' ')}</small></>}</td>
-          <td>{p.date}</td>
-          <td className="adminRowBtns">
-            <button onClick={()=>setForm({...p,originalSlug:p.slug})}>Edit</button>
-            <button onClick={()=>delPost(p.slug)}>Delete</button>
-          </td></tr>)}</tbody></table>
-    </>}
+  const postRow=p=><tr key={p.slug}>
+    <td><div className="postCell">
+      {p.featured?<img className="postThumb" src={p.featured} alt=""/>:<span className="postThumb empty"><Icon n="image" s={18}/></span>}
+      <div className="postCellText"><strong>{p.title}</strong><small>/{p.slug}</small></div>
+    </div></td>
+    <td><span className="catPill">{catName(p.category)}</span></td>
+    <td><span className={`adminBadge ${p.status}`}><span className="dot"/>{p.status}</span>
+      {p.status==='scheduled'&&p.scheduledAt&&<small className="schedAt">{p.scheduledAt.replace('T',' ')}</small>}</td>
+    <td className="nowrap">{p.date}</td>
+    <td><div className="rowActions">
+      <a className="iconAction" href={`/${p.slug}`} target="_blank" rel="noreferrer" title="View post"><Icon n="eye" s={17}/></a>
+      <button className="iconAction" title="Edit" onClick={()=>{setTab('posts');setForm({...p,originalSlug:p.slug});}}><Icon n="edit" s={17}/></button>
+      <button className="iconAction danger" title="Delete" onClick={()=>delPost(p.slug)}><Icon n="trash" s={17}/></button>
+    </div></td></tr>;
 
-    {tab==='posts'&&form&&<form className="adminForm" onSubmit={savePost}>
-      <h2>{form.originalSlug?'Edit post':'New post'}</h2>
-      <label>Title<input required value={form.title} onChange={e=>set('title',e.target.value)}/></label>
-      <label>Slug (URL)<input value={form.slug} placeholder="auto from title" onChange={e=>set('slug',e.target.value)}/></label>
-      <label>Category<select value={form.category} onChange={e=>set('category',e.target.value)}>
-        {cats.map(c=><option key={c.slug} value={c.slug}>{c.name}</option>)}</select></label>
-      <label>Excerpt<textarea rows={2} value={form.excerpt} onChange={e=>set('excerpt',e.target.value)}/></label>
-      <label>Content<textarea rows={12} value={form.content} onChange={e=>set('content',e.target.value)}/></label>
-      <label>Featured image URL<input value={form.featured} onChange={e=>set('featured',e.target.value)} placeholder="/uploads/… or /images/…"/></label>
-      <label>Upload featured image<input type="file" accept="image/*" onChange={upload}/></label>
-      {form.featured&&<img className="adminPreview" src={form.featured} alt={form.alt||''}/>}
-      <label>Image alt text<input value={form.alt} onChange={e=>set('alt',e.target.value)}/></label>
-      <label>SEO title<input value={form.seoTitle} onChange={e=>set('seoTitle',e.target.value)}/></label>
-      <label>SEO description<textarea rows={2} value={form.seoDescription} onChange={e=>set('seoDescription',e.target.value)}/></label>
-      <label>Status<select value={form.status} onChange={e=>set('status',e.target.value)}>
-        <option value="draft">Draft</option><option value="published">Published</option>
-        <option value="scheduled">Scheduled</option></select></label>
-      {form.status==='scheduled'&&<label>Publish at
-        <input type="datetime-local" value={form.scheduledAt} onChange={e=>set('scheduledAt',e.target.value)}/></label>}
-      <div className="adminRowBtns">
-        <button className="adminBtn">Save post</button>
-        <button type="button" className="adminBtn ghost" onClick={()=>setForm(null)}>Cancel</button>
+  const postsTable=list=><div className="tableWrap"><table className="adminTable">
+    <thead><tr><th>Post</th><th>Category</th><th>Status</th><th>Date</th><th className="right">Actions</th></tr></thead>
+    <tbody>{list.length?list.map(postRow):<tr><td colSpan={5} className="emptyRow">No posts found.</td></tr>}</tbody>
+  </table></div>;
+
+  return <div className="adminLayout">
+    {sideOpen&&<button className="sideScrim" aria-label="Close menu" onClick={()=>setSideOpen(false)}/>}
+    <aside className={`sidebar${sideOpen?' open':''}`}>
+      <div className="sideBrand"><LogoMark size={42}/>
+        <div><strong>Take Pets Care</strong><small>Admin dashboard</small></div></div>
+      <nav className="sideNav" aria-label="Admin">
+        {NAV.map(([id,label,icon])=><button key={id} className={tab===id?'on':''} onClick={()=>go(id)}>
+          <Icon n={icon}/><span>{label}</span>
+          {counts[id]!=null&&<span className="navCount">{counts[id]}</span>}
+        </button>)}
+      </nav>
+      <div className="sideFoot">
+        <a className="sideLink" href="/" target="_blank" rel="noreferrer"><Icon n="external" s={17}/><span>View website</span></a>
+        <div className="sideUser">
+          <span className="avatar">{(email||'A').slice(0,1).toUpperCase()}</span>
+          <div className="sideUserText"><strong>Administrator</strong><small title={email}>{email}</small></div>
+          <button className="iconAction light" title="Log out" onClick={logout}><Icon n="logout" s={18}/></button>
+        </div>
       </div>
-    </form>}
+    </aside>
 
-    {tab==='categories'&&<>
-      <form className="adminForm" onSubmit={saveCat}>
-        <label>Name<input required value={catForm.name} onChange={e=>setCatForm({...catForm,name:e.target.value})}/></label>
-        <label>Slug<input value={catForm.slug} placeholder="auto from name" onChange={e=>setCatForm({...catForm,slug:e.target.value})}/></label>
-        <label>Description<input value={catForm.desc} onChange={e=>setCatForm({...catForm,desc:e.target.value})}/></label>
-        <button className="adminBtn">Add category</button>
-      </form>
-      <table className="adminTable"><thead><tr><th>Name</th><th>Slug</th><th>Posts</th><th></th></tr></thead>
-        <tbody>{cats.map(c=><tr key={c.slug}><td>{c.name}</td><td>/{c.slug}</td>
-          <td>{posts.filter(p=>p.category===c.slug).length}</td>
-          <td><button onClick={()=>delCat(c.slug)}>Delete</button></td></tr>)}</tbody></table>
-    </>}
+    <div className="adminMain">
+      <header className="topbar">
+        <button className="iconAction burger" aria-label="Open menu" onClick={()=>setSideOpen(true)}><Icon n="menu"/></button>
+        <div className="topTitle"><h1>{form?(form.originalSlug?'Edit post':'New post'):TITLES[tab]}</h1>
+          <p>{tab==='dashboard'?'Overview of your website content':`Manage your ${TITLES[tab].toLowerCase()}`}</p></div>
+        <label className="topSearch"><Icon n="search" s={17}/>
+          <input value={query} placeholder="Search posts…"
+            onChange={e=>{setQuery(e.target.value);if(tab!=='posts')setTab('posts');setForm(null);}}/></label>
+        <button className="adminBtn" onClick={()=>{setTab('posts');setForm({...blank});}}><Icon n="plus" s={17}/> New post</button>
+      </header>
 
-    {tab==='comments'&&<>
-      {comments.length===0&&<p className="adminMuted">No comments yet.</p>}
-      <table className="adminTable"><thead><tr><th>Post</th><th>Name</th><th>Comment</th><th>Date</th><th></th></tr></thead>
-        <tbody>{comments.map((c,i)=><tr key={i}><td>/{c.slug}</td><td>{c.name}</td>
-          <td>{c.text}</td><td>{String(c.date||'').slice(0,10)}</td>
-          <td><button onClick={()=>delComment(c)}>Delete</button></td></tr>)}</tbody></table>
-    </>}
+      <main className="adminContent">
+        {msg&&<p className="adminOk toast" role="status">{msg}</p>}
+        {loading&&<p className="adminMuted">Loading dashboard…</p>}
+
+        {tab==='dashboard'&&!loading&&<>
+          <section className="statGrid">
+            {[
+              ['Total posts',stats.total,'post','teal'],
+              ['Published',stats.published,'check','green'],
+              ['Drafts',stats.draft,'edit','amber'],
+              ['Scheduled',stats.scheduled,'clock','blue'],
+              ['Comments',stats.comments,'chat','coral'],
+              ['Categories',stats.cats,'folder','violet'],
+            ].map(([label,n,icon,tone])=><article key={label} className="statCard">
+              <span className={`statIcon ${tone}`}><Icon n={icon} s={21}/></span>
+              <div><strong>{n}</strong><small>{label}</small></div>
+            </article>)}
+          </section>
+
+          <section className="dashGrid">
+            <article className="panel">
+              <div className="panelHead"><h2>Posts by category</h2>
+                <button className="textBtn" onClick={()=>go('categories')}>Manage</button></div>
+              {catCounts.length?catCounts.map(c=><div key={c.slug} className="barRow">
+                <span className="barLabel" title={c.name}>{c.name}</span>
+                <span className="barTrack"><span className="barFill" style={{width:`${Math.round(c.n/maxCat*100)}%`}}/></span>
+                <strong>{c.n}</strong></div>)
+              :<p className="adminMuted">No categories yet.</p>}
+            </article>
+            <article className="panel">
+              <div className="panelHead"><h2>Publishing status</h2></div>
+              {[['Published',stats.published,'green'],['Draft',stats.draft,'amber'],['Scheduled',stats.scheduled,'blue']]
+                .map(([label,n,tone])=><div key={label} className="barRow">
+                  <span className="barLabel">{label}</span>
+                  <span className="barTrack"><span className={`barFill ${tone}`}
+                    style={{width:`${stats.total?Math.round(n/stats.total*100):0}%`}}/></span>
+                  <strong>{n}</strong></div>)}
+              <div className="quickActions">
+                <button className="adminBtn" onClick={()=>{setTab('posts');setForm({...blank});}}><Icon n="plus" s={16}/> Write a post</button>
+                <button className="adminBtn ghost" onClick={()=>go('comments')}>Review comments ({stats.comments})</button>
+              </div>
+            </article>
+          </section>
+
+          <section className="panel">
+            <div className="panelHead"><h2>Recent posts</h2>
+              <button className="textBtn" onClick={()=>go('posts')}>View all posts</button></div>
+            {postsTable(posts.slice(0,6))}
+          </section>
+        </>}
+
+        {tab==='posts'&&!form&&!loading&&<section className="panel">
+          <div className="panelHead wrapHead">
+            <div className="filterTabs">
+              {[['all',`All (${stats.total})`],['published',`Published (${stats.published})`],
+                ['draft',`Draft (${stats.draft})`],['scheduled',`Scheduled (${stats.scheduled})`]]
+                .map(([id,label])=><button key={id} className={statusFilter===id?'on':''}
+                  onClick={()=>setStatusFilter(id)}>{label}</button>)}
+            </div>
+            <button className="adminBtn" onClick={()=>setForm({...blank})}><Icon n="plus" s={16}/> New post</button>
+          </div>
+          {postsTable(filtered)}
+        </section>}
+
+        {tab==='posts'&&form&&<form className="panel adminForm" onSubmit={savePost}>
+          <div className="formGrid">
+            <div className="formMain">
+              <label>Title<input required value={form.title} placeholder="Post title" onChange={e=>set('title',e.target.value)}/></label>
+              <label>Slug (URL)<input value={form.slug} placeholder="auto from title" onChange={e=>set('slug',e.target.value)}/></label>
+              <label>Excerpt<textarea rows={2} value={form.excerpt} onChange={e=>set('excerpt',e.target.value)}/></label>
+              <label>Content<textarea rows={14} value={form.content} onChange={e=>set('content',e.target.value)}/></label>
+              <h3 className="formSub">SEO</h3>
+              <label>SEO title<input value={form.seoTitle} onChange={e=>set('seoTitle',e.target.value)}/>
+                <small className="adminMuted">{(form.seoTitle||'').length} characters</small></label>
+              <label>SEO description<textarea rows={2} value={form.seoDescription} onChange={e=>set('seoDescription',e.target.value)}/>
+                <small className="adminMuted">{(form.seoDescription||'').length} characters</small></label>
+            </div>
+            <aside className="formSide">
+              <div className="sidePanel">
+                <h3>Publish</h3>
+                <label>Status<select value={form.status} onChange={e=>set('status',e.target.value)}>
+                  <option value="draft">Draft</option><option value="published">Published</option>
+                  <option value="scheduled">Scheduled</option></select></label>
+                {form.status==='scheduled'&&<label>Publish at
+                  <input type="datetime-local" value={form.scheduledAt} onChange={e=>set('scheduledAt',e.target.value)}/></label>}
+                <label>Category<select value={form.category} onChange={e=>set('category',e.target.value)}>
+                  {cats.map(c=><option key={c.slug} value={c.slug}>{c.name}</option>)}</select></label>
+                <div className="adminRowBtns">
+                  <button className="adminBtn">Save post</button>
+                  <button type="button" className="adminBtn ghost" onClick={()=>setForm(null)}>Cancel</button>
+                </div>
+              </div>
+              <div className="sidePanel">
+                <h3>Featured image</h3>
+                {form.featured
+                  ?<img className="adminPreview" src={form.featured} alt={form.alt||''}/>
+                  :<div className="previewEmpty"><Icon n="image" s={30}/><span>No image selected</span></div>}
+                <label>Image URL<input value={form.featured} onChange={e=>set('featured',e.target.value)} placeholder="/uploads/… or /images/…"/></label>
+                <label className="uploadBtn"><Icon n="upload" s={16}/> Upload image
+                  <input type="file" accept="image/*" hidden onChange={upload}/></label>
+                <label>Image alt text<input value={form.alt} onChange={e=>set('alt',e.target.value)}/></label>
+              </div>
+            </aside>
+          </div>
+        </form>}
+
+        {tab==='categories'&&!loading&&<div className="dashGrid uneven">
+          <section className="panel">
+            <div className="panelHead"><h2>All categories</h2></div>
+            <div className="tableWrap"><table className="adminTable">
+              <thead><tr><th>Name</th><th>Slug</th><th>Posts</th><th className="right">Actions</th></tr></thead>
+              <tbody>{catCounts.map(c=><tr key={c.slug}>
+                <td><strong>{c.name}</strong>{c.desc&&<small className="blockMuted">{c.desc}</small>}</td>
+                <td>/{c.slug}</td><td>{c.n}</td>
+                <td><div className="rowActions">
+                  <a className="iconAction" href={`/category/${c.slug}`} target="_blank" rel="noreferrer" title="View category"><Icon n="eye" s={17}/></a>
+                  <button className="iconAction danger" title="Delete" onClick={()=>delCat(c.slug)}><Icon n="trash" s={17}/></button>
+                </div></td></tr>)}</tbody></table></div>
+          </section>
+          <section className="panel">
+            <div className="panelHead"><h2>Add category</h2></div>
+            <form className="adminForm compact" onSubmit={saveCat}>
+              <label>Name<input required value={catForm.name} onChange={e=>setCatForm({...catForm,name:e.target.value})}/></label>
+              <label>Slug<input value={catForm.slug} placeholder="auto from name" onChange={e=>setCatForm({...catForm,slug:e.target.value})}/></label>
+              <label>Description<input value={catForm.desc} onChange={e=>setCatForm({...catForm,desc:e.target.value})}/></label>
+              <button className="adminBtn">Add category</button>
+            </form>
+          </section>
+        </div>}
+
+        {tab==='comments'&&!loading&&<section className="panel">
+          <div className="panelHead"><h2>All comments</h2><span className="adminMuted">{comments.length} total</span></div>
+          {comments.length===0?<div className="emptyState"><Icon n="chat" s={34}/><p>No comments yet.</p>
+            <small>New reader comments will appear here for moderation.</small></div>
+          :<div className="tableWrap"><table className="adminTable">
+            <thead><tr><th>Author</th><th>Comment</th><th>Post</th><th>Date</th><th className="right">Actions</th></tr></thead>
+            <tbody>{comments.map((c,i)=><tr key={i}>
+              <td><div className="postCell"><span className="avatar small">{(c.name||'?').slice(0,1).toUpperCase()}</span>
+                <strong>{c.name}</strong></div></td>
+              <td className="commentText">{c.text}</td>
+              <td><a href={`/${c.slug}`} target="_blank" rel="noreferrer">/{c.slug}</a></td>
+              <td className="nowrap">{String(c.date||'').slice(0,10)}</td>
+              <td><div className="rowActions">
+                <button className="iconAction danger" title="Delete comment" onClick={()=>delComment(c)}><Icon n="trash" s={17}/></button>
+              </div></td></tr>)}</tbody></table></div>}
+        </section>}
+
+        {tab==='media'&&!loading&&<section className="panel">
+          <div className="panelHead wrapHead"><h2>Featured images in use</h2>
+            <label className="adminBtn uploadLabel"><Icon n="upload" s={16}/> Upload image
+              <input type="file" accept="image/*" hidden onChange={mediaUpload}/></label></div>
+          {media.length===0?<div className="emptyState"><Icon n="image" s={34}/><p>No media yet.</p></div>
+          :<div className="mediaGrid">{media.map(p=><figure key={p.featured} className="mediaCard">
+              <img src={p.featured} alt={p.alt||''} loading="lazy"/>
+              <figcaption><span title={p.featured}>{p.featured}</span>
+                <button className="iconAction" title="Copy URL" onClick={()=>copy(p.featured)}>
+                  <Icon n={copied===p.featured?'check':'copy'} s={16}/></button></figcaption>
+            </figure>)}</div>}
+          <p className="adminMuted mediaNote">Uploads are saved to <code>/uploads/</code>. Copy a URL and paste it into a post&apos;s featured image field.</p>
+        </section>}
+
+        {tab==='settings'&&!loading&&<div className="dashGrid">
+          <section className="panel">
+            <div className="panelHead"><h2>Website</h2></div>
+            <dl className="settingList">
+              <div><dt>Site name</dt><dd>Take Pets Care</dd></div>
+              <div><dt>Tagline</dt><dd>Indoor cat care, made simple</dd></div>
+              <div><dt>Domain</dt><dd>takepetscare.com</dd></div>
+              <div><dt>Audience</dt><dd>Indoor cat owners — US, UK &amp; Canada</dd></div>
+            </dl>
+            <a className="adminBtn ghost" href="/" target="_blank" rel="noreferrer"><Icon n="external" s={16}/> Open website</a>
+          </section>
+          <section className="panel">
+            <div className="panelHead"><h2>Admin account</h2></div>
+            <dl className="settingList">
+              <div><dt>Signed in as</dt><dd>{email}</dd></div>
+              <div><dt>Password</dt><dd>••••••••</dd></div>
+            </dl>
+            <div className="adminRowBtns">
+              <Link className="adminBtn ghost" href="/admin/forgot">Change password by email</Link>
+              <button className="adminBtn ghost dangerBtn" onClick={logout}><Icon n="logout" s={16}/> Log out</button>
+            </div>
+            <p className="adminMuted mediaNote">Password reset links are emailed to the admin address and stay valid for 1 hour.</p>
+          </section>
+        </div>}
+      </main>
+    </div>
   </div>;
 }
