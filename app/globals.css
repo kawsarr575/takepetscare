@@ -221,3 +221,35 @@ html[data-theme="dark"] .postBody .shareBox{border-top-color:#1d3a36}
   .comments{padding:22px}
   .featuredBody{padding:24px}
 }
+
+/* --- Admin dashboard --- */
+.adminAuth{display:flex;justify-content:center;padding:48px 16px}
+.adminCard{background:var(--card,#fff);border:1px solid #f0e2d0;border-radius:16px;padding:28px;width:100%;max-width:420px;display:flex;flex-direction:column;gap:14px}
+.adminCard h1{font-size:28px;margin:0}
+.adminCard label,.adminForm label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}
+.adminCard input,.adminForm input,.adminForm textarea,.adminForm select{padding:10px 12px;border:1px solid #d8cbb8;border-radius:10px;font:inherit;font-weight:400;background:#fff;color:#173b36}
+.adminBtn{background:#0f766e;color:#fff;border:0;border-radius:999px;padding:11px 22px;font:inherit;font-weight:700;cursor:pointer;align-self:flex-start}
+.adminBtn.ghost{background:transparent;color:#0f766e;border:1px solid #0f766e}
+.adminBtn:disabled{opacity:.6}
+.adminMuted{color:#7a8a86;font-size:14px}
+.adminError{color:#b42318;font-weight:600}
+.adminOk{color:#0f766e;font-weight:600}
+.adminShell{max-width:1200px;margin:0 auto;padding:24px 16px 64px}
+.adminTop{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.adminTop .adminBtn{margin-left:auto}
+.adminTabs{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.adminTabs button{padding:9px 18px;border-radius:999px;border:1px solid #0f766e;background:transparent;color:#0f766e;font:inherit;font-weight:700;cursor:pointer}
+.adminTabs button.on{background:#0f766e;color:#fff}
+.adminTable{width:100%;border-collapse:collapse;margin-top:18px;background:#fff;border-radius:12px;overflow:hidden}
+.adminTable th,.adminTable td{text-align:left;padding:12px;border-bottom:1px solid #f0e2d0;vertical-align:top;font-size:15px}
+.adminTable button{padding:6px 12px;border-radius:8px;border:1px solid #d8cbb8;background:#fff;cursor:pointer;font:inherit}
+.adminRowBtns{display:flex;gap:8px;flex-wrap:wrap}
+.adminBadge{padding:2px 10px;border-radius:999px;font-size:13px;font-weight:700;background:#fef3c7;color:#92400e}
+.adminBadge.published{background:#dcfce7;color:#166534}
+.adminBadge.scheduled{background:#dbeafe;color:#1e40af}
+.adminForm{display:flex;flex-direction:column;gap:14px;max-width:760px;margin:18px 0}
+.adminPreview{max-width:320px;border-radius:12px}
+html[data-theme="dark"] .adminCard,html[data-theme="dark"] .adminTable{background:#122a27;border-color:#1d3a36}
+html[data-theme="dark"] .adminTable th,html[data-theme="dark"] .adminTable td{border-color:#1d3a36}
+html[data-theme="dark"] .adminCard input,html[data-theme="dark"] .adminForm input,html[data-theme="dark"] .adminForm textarea,html[data-theme="dark"] .adminForm select{background:#0c1a18;color:#e6f2ef;border-color:#1d3a36}
+@media(max-width:700px){.adminTable th:nth-child(4),.adminTable td:nth-child(4){display:none}}

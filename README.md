@@ -17,3 +17,15 @@ Then open http://localhost:3000
 npm run build
 npm start
 ```
+
+## Dashboard (/admin)
+Open http://localhost:3000/admin
+- Demo login (local only): `admin@takepetscare.com` / `admin123`
+- Posts (create/edit/delete, draft/publish/schedule, SEO meta, featured image upload),
+  categories, comment moderation.
+- Forgot password: /admin/forgot emails a 1-hour reset link to the admin email.
+  Without SMTP configured (local demo) the link is printed in the server console
+  and shown on the page; set SMTP_* in `.env` (see `.env.example`) for real email.
+- Production: set `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`, `SESSION_SECRET` in `.env`.
+- Demo storage: `data/posts.json`, `data/categories.json`, `data/comments.json`
+  (seeded from the sample posts). TODO: move to MySQL and wire public pages to it.
