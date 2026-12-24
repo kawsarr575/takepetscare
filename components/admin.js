@@ -2,6 +2,7 @@
 import {useEffect,useMemo,useState} from 'react';
 import {useRouter,useSearchParams} from 'next/navigation';
 import Link from 'next/link';
+import RichEditor from './rich-editor';
 
 const api=async(url,opts={})=>{
   const res=await fetch(url,{headers:{'Content-Type':'application/json'},...opts});
@@ -342,7 +343,9 @@ export function AdminApp({email}){
               <label>Title<input required value={form.title} placeholder="Post title" onChange={e=>set('title',e.target.value)}/></label>
               <label>Slug (URL)<input value={form.slug} placeholder="auto from title" onChange={e=>set('slug',e.target.value)}/></label>
               <label>Excerpt<textarea rows={2} value={form.excerpt} onChange={e=>set('excerpt',e.target.value)}/></label>
-              <label>Content<textarea rows={14} value={form.content} onChange={e=>set('content',e.target.value)}/></label>
+              <div className="fieldLabel">Content
+                <RichEditor key={form.originalSlug||'new'} value={form.content}
+                  onChange={html=>set('content',html)} onUpload={uploadFile}/></div>
               <h3 className="formSub">SEO</h3>
               <label>SEO title<input value={form.seoTitle} onChange={e=>set('seoTitle',e.target.value)}/>
                 <small className="adminMuted">{(form.seoTitle||'').length} characters</small></label>

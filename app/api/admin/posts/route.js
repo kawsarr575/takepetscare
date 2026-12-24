@@ -1,5 +1,6 @@
 import {requireAdmin} from '@/lib/auth';
 import {getPosts,savePosts,slugify} from '@/lib/store';
+import {contentToHtml} from '@/lib/sanitize';
 
 const guard=async fn=>{try{await requireAdmin();return await fn();}
   catch(e){return Response.json({error:e.message},{status:e.status||500});}};
@@ -12,7 +13,7 @@ function cleanPost(b,existing={}){
     slug:slugify(b.slug||title),
     category:String(b.category||'health-and-wellness'),
     excerpt:String(b.excerpt||'').trim(),
-    content:String(b.content||''),
+    content:contentToHtml(b.content), // sanitized HTML only
     featured:String(b.featured||'').trim(),
     alt:String(b.alt||title).trim(),
     seoTitle:String(b.seoTitle||title).trim(),

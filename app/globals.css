@@ -430,3 +430,46 @@ html[data-theme="dark"] .settingList>div{border-color:#1a332e}
   .barRow{grid-template-columns:110px 1fr 30px}
 }
 @media(max-width:520px){.statGrid{grid-template-columns:1fr 1fr;gap:11px}.statCard{padding:15px;gap:11px}.statCard strong{font-size:24px}.topTitle p{display:none}}
+
+/* Rich text editor (admin) + rendered post content */
+.fieldLabel{display:flex;flex-direction:column;gap:7px;font-weight:700;font-size:14.5px;color:#0b3b36}
+.richEditor{border:1.5px solid #e3d5c0;border-radius:14px;background:#fff;overflow:hidden;font-weight:400}
+.richEditor:focus-within{border-color:#0f766e;box-shadow:0 0 0 4px rgba(15,118,110,.13)}
+.editorToolbar{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:8px 10px;background:#fffaf2;border-bottom:1px solid #f0e2d0;position:sticky;top:0;z-index:2}
+.toolBtn{border:1.5px solid transparent;background:transparent;color:#374151;font:inherit;font-size:13.5px;font-weight:700;padding:6px 9px;border-radius:8px;cursor:pointer;line-height:1.2}
+.toolBtn:hover{background:#e6f4f1;color:#0b5f57}
+.toolBtn.on{background:#0f766e;color:#fff}
+.toolBtn.b{font-weight:900}.toolBtn.i{font-style:italic;font-family:Georgia,serif}
+.toolBtn.u{text-decoration:underline}.toolBtn.s{text-decoration:line-through}
+.toolSep{width:1px;height:20px;background:#e3d5c0;margin:0 4px}
+.editorBody{min-height:340px;max-height:640px;overflow-y:auto;padding:18px 20px;font-size:16.5px;line-height:1.65;color:#1f2937;outline:none}
+.editorBody:empty::before{content:attr(data-placeholder);color:#9ca3af;pointer-events:none}
+.editorFoot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 14px;border-top:1px solid #f0e2d0;background:#fffaf2;font-size:12.5px;color:#71807c;font-weight:600}
+.editorBody h2,.postContent h2{font-size:27px;margin:26px 0 12px;color:#0b3b36;scroll-margin-top:110px}
+.editorBody h2:first-child,.postContent h2:first-child{margin-top:0}
+.editorBody h3,.postContent h3{font-size:21px;margin:20px 0 8px;color:#0b3b36}
+.editorBody p,.postContent p{margin:0 0 14px}
+.editorBody ul,.editorBody ol,.postContent ul,.postContent ol{margin:0 0 14px;padding-left:24px}
+.editorBody li,.postContent li{margin:0 0 6px}
+.editorBody blockquote,.postContent blockquote{margin:0 0 16px;padding:12px 18px;border-left:4px solid #e2725b;background:#fff7ed;border-radius:0 12px 12px 0;color:#374151}
+.editorBody a,.postContent a{color:#0b5f57;font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.editorBody img,.postContent img{max-width:100%;height:auto;border-radius:14px;display:block}
+.editorBody figure,.postContent figure{margin:0 0 16px}
+.editorBody table,.postContent table{width:100%;border-collapse:collapse;margin:0 0 16px;font-size:15px;display:block;overflow-x:auto}
+.editorBody th,.editorBody td,.postContent th,.postContent td{border:1px solid #e3d5c0;padding:9px 12px;text-align:left;min-width:90px}
+.editorBody th,.postContent th{background:#e6f4f1;color:#0b3b36}
+.postContent{font-size:18px;line-height:1.65}
+html[data-theme="dark"] .fieldLabel{color:#d7e8e4}
+html[data-theme="dark"] .richEditor{background:#0c1a18;border-color:#1d3a36}
+html[data-theme="dark"] .editorToolbar,html[data-theme="dark"] .editorFoot{background:#0f211d;border-color:#1d3a36}
+html[data-theme="dark"] .toolBtn{color:#c4dbd6}
+html[data-theme="dark"] .toolBtn:hover{background:#1a3833;color:#fff}
+html[data-theme="dark"] .toolBtn.on{background:#0f766e;color:#fff}
+html[data-theme="dark"] .toolSep{background:#1d3a36}
+html[data-theme="dark"] .editorBody{color:#e6f2ef}
+html[data-theme="dark"] .editorBody h2,html[data-theme="dark"] .editorBody h3,
+html[data-theme="dark"] .postContent h2,html[data-theme="dark"] .postContent h3{color:#f2f7f5}
+html[data-theme="dark"] .editorBody blockquote,html[data-theme="dark"] .postContent blockquote{background:#132824;color:#c4dbd6}
+html[data-theme="dark"] .editorBody th,html[data-theme="dark"] .postContent th{background:#17332e;color:#f2f7f5}
+html[data-theme="dark"] .editorBody th,html[data-theme="dark"] .editorBody td,
+html[data-theme="dark"] .postContent th,html[data-theme="dark"] .postContent td{border-color:#1d3a36}

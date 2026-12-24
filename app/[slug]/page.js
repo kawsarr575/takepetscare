@@ -6,17 +6,30 @@ import {Breadcrumbs} from '@/components/ui';
 import ShareButtons from '@/components/share';
 import RelatedSlider from '@/components/slider';
 import {notFound} from 'next/navigation';
+import {getPosts} from '@/lib/store';
+import {contentToHtml,htmlHeadings} from '@/lib/sanitize';
+
+// Admin edits (rich-text content) must show without a rebuild.
+export const dynamic='force-dynamic';
+
+async function storedPost(slug){
+  try{return (await getPosts()).find(x=>x.slug===slug)||null;}catch{return null;}
+}
+const isLive=sp=>!sp||sp.status==='published'||
+  (sp.status==='scheduled'&&sp.scheduledAt&&new Date(sp.scheduledAt)<=new Date());
 
 const resolvedPostImage=p=>postImage(p);
 
 export function generateStaticParams(){return posts.map(p=>({slug:p.slug}))}
 export async function generateMetadata({params}){const {slug}=await params;const p=posts.find(x=>x.slug===slug);if(!p)return{};
+  const sp=await storedPost(slug);
+  const title=sp?.seoTitle||sp?.title||p.title,desc=sp?.seoDescription||sp?.excerpt||p.excerpt;
   const url=`${SITE}/${p.slug}`,img=resolvedPostImage(p);
-  return {title:p.title,description:p.excerpt,alternates:{canonical:url},
-    openGraph:{type:'article',siteName:'Take Pets Care',locale:'en_US',url,title:p.title,description:p.excerpt,
+  return {title,description:desc,alternates:{canonical:url},
+    openGraph:{type:'article',siteName:'Take Pets Care',locale:'en_US',url,title,description:desc,
       publishedTime:isoDate(p),authors:['Kawsar Ahmed'],section:catName(p.cat),
       images:[{url:img,width:1200,height:675,alt:p.title}]},
-    twitter:{card:'summary_large_image',title:p.title,description:p.excerpt,images:[img]}};}
+    twitter:{card:'summary_large_image',title,description:desc,images:[img]}};}
 
 const toc=[
   ['short-answer','The short answer'],
@@ -29,6 +42,12 @@ export default async function Post({params}){
   const {slug}=await params;
   const p=posts.find(x=>x.slug===slug);
   if(!p) notFound();
+  const sp=await storedPost(slug);
+  if(!isLive(sp)) notFound();
+  const contentHtml=sp?.content?contentToHtml(sp.content):'';
+  const headings=htmlHeadings(contentHtml);
+  const rich=headings.length>0; // editor content with H2s drives body + TOC
+  const tocItems=rich?headings:toc;
   const related=[...posts.filter(x=>x.slug!==p.slug&&x.cat===p.cat),...posts.filter(x=>x.slug!==p.slug&&x.cat!==p.cat)];
   return (
     <article className="article wrap">
@@ -45,15 +64,20 @@ export default async function Post({params}){
         <aside className="tocCol">
           <div className="toc">
             <strong>Table of Contents</strong>
-            <ul>{toc.map(([id,label])=><li key={id}><a href={`#${id}`}>{label}</a></li>)}</ul>
+            <ul>{tocItems.map(([id,label])=><li key={id}><a href={`#${id}`}>{label}</a></li>)}</ul>
           </div>
         </aside>
 
         <div className="postBody">
+          {rich
+            ?<div className="postContent" dangerouslySetInnerHTML={{__html:contentHtml}}/>
+            :<>
           <section id="short-answer">
             <h2>The short answer</h2>
-            <p>{p.excerpt}</p>
-            {p.body.map((t,i)=><p key={i}>{t}</p>)}
+            <p>{sp?.excerpt||p.excerpt}</p>
+            {contentHtml
+              ?<div className="postContent" dangerouslySetInnerHTML={{__html:contentHtml}}/>
+              :p.body.map((t,i)=><p key={i}>{t}</p>)}
           </section>
 
           <section id="step-by-step">
@@ -79,6 +103,7 @@ export default async function Post({params}){
             <h3>Does this work in a studio apartment?</h3>
             <p>Yes &mdash; the routine is designed for small spaces. Placement and consistency matter more than square footage.</p>
           </section>
+            </>}
 
           <ShareButtons title={p.title} slug={p.slug}/>
         </div>
