@@ -70,14 +70,17 @@ h3{color:#0b3b36}
 /* Footer */
 .footer{background:#082f2b;color:#d7e8e4;padding:52px 0 24px}
 .footer a{display:block;color:#d7e8e4;margin:8px 0}
-.footer .logo{color:#fff}
+/* Footer logo = exact same component/layout as header, only text turns white */
+.footer .logo{display:flex;align-items:center;gap:11px;margin:0;color:#fff}
 .foot{display:grid;grid-template-columns:2fr 1fr 1fr;gap:32px}
 .copy{border-top:1px solid #155e56;margin-top:32px;padding-top:18px;font-size:14px}
 
 /* Single post: 1200px container, tight gaps */
 .article{max-width:1200px;margin:auto;padding-top:36px;padding-bottom:64px}
-.article h1{margin:14px 0 16px}              /* title gap <= 25px */
+.article h1{margin:18px 0 16px}              /* title gap <= 25px */
 .article .meta{margin:0 0 20px}
+.authorLine{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px}
+.authorLine .chip{font-size:13px;padding:5px 12px}
 .article section{scroll-margin-top:110px}
 .article section + section{margin-top:40px}   /* section gap <= 40px */
 .article section h2{margin:0 0 16px}
@@ -85,7 +88,7 @@ h3{color:#0b3b36}
 .article p{font-size:18px;margin:0 0 16px}
 .steps{font-size:18px;padding-left:24px;margin:0}
 .steps li{margin-bottom:10px}
-.heroThumb{height:340px;border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:120px;margin:24px 0 36px}
+.heroThumb{height:340px;border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:120px;margin:0 0 20px}
 
 /* Left sticky TOC + content */
 .postLayout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:44px;align-items:start}
@@ -118,6 +121,15 @@ h3{color:#0b3b36}
 .sliderDots{display:flex;gap:8px}
 .dot{width:10px;height:10px;border-radius:50%;border:0;background:#d9c7ae;cursor:pointer;padding:0}
 .dot.active{background:#e2725b;width:26px;border-radius:999px}
+
+/* Archive pagination */
+.archive .grid{padding-bottom:16px}
+.pagination{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;padding:8px 0 56px}
+.pageNum,.pageBtn{display:inline-flex;align-items:center;justify-content:center;min-width:42px;height:42px;padding:0 14px;border-radius:999px;background:#fff;border:1px solid #f0e2d0;color:#134e4a;font-weight:800;font-size:15px}
+.pageNum:hover,.pageBtn:hover{border-color:#0f766e;color:#0f766e}
+.pageNum.active{background:#0f766e;border-color:#0f766e;color:#fff}
+.pageBtn.disabled{opacity:.45;cursor:default}
+.pageBtn.disabled:hover{border-color:#f0e2d0;color:#134e4a}
 
 @media(max-width:900px){
   .postLayout{grid-template-columns:1fr;gap:28px}

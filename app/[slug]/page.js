@@ -23,11 +23,13 @@ export default async function Post({params}){
   return (
     <article className="article wrap">
       <Breadcrumbs items={[{label:'Home',href:'/'},{label:'Blog',href:'/blog'},{label:p.title}]}/>
-      <Link className="chip" href={`/category/${p.cat}`}>{catName(p.cat)}</Link>
-      <h1>{p.title}</h1>
-      <div className="meta">By Kawsar Ahmed, Editor &middot; {p.date} &middot; {p.read}</div>
-      <ShareButtons title={p.title} slug={p.slug}/>
       <div className="heroThumb" style={{background:`linear-gradient(135deg,${p.hue},#134e4a)`}}>{p.emoji}</div>
+      <ShareButtons title={p.title} slug={p.slug}/>
+      <h1>{p.title}</h1>
+      <div className="meta authorLine">
+        <span>By Kawsar Ahmed, Editor &middot; {p.date} &middot; {p.read}</span>
+        <Link className="chip" href={`/category/${p.cat}`}>{catName(p.cat)}</Link>
+      </div>
 
       <div className="postLayout">
         <aside className="tocCol">
