@@ -1,16 +1,13 @@
 import Link from 'next/link';
-import {existsSync} from 'fs';
-import path from 'path';
 import PostImage from '@/components/post-image';
-import {posts,catName,SITE,postImage,postImageFallback,isoDate} from '@/lib/posts';
+import {posts,catName,SITE,postImage,isoDate} from '@/lib/posts';
 import Comments from '@/components/comments';
 import {Breadcrumbs} from '@/components/ui';
 import ShareButtons from '@/components/share';
 import RelatedSlider from '@/components/slider';
 import {notFound} from 'next/navigation';
 
-/* OG/schema image: webp if the file exists on this server, else svg. */
-const resolvedPostImage=p=>existsSync(path.join(process.cwd(),'public','images',`${p.slug}.webp`))?postImage(p):postImageFallback(p);
+const resolvedPostImage=p=>postImage(p);
 
 export function generateStaticParams(){return posts.map(p=>({slug:p.slug}))}
 export async function generateMetadata({params}){const {slug}=await params;const p=posts.find(x=>x.slug===slug);if(!p)return{};
