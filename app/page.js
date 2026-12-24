@@ -1,6 +1,6 @@
 import Link from 'next/link';
-import Image from 'next/image';
-import {posts,categories,catName,postImage} from '@/lib/posts';
+import PostImage from '@/components/post-image';
+import {posts,categories,catName} from '@/lib/posts';
 import {Card,Breadcrumbs} from '@/components/ui';
 
 export default function Home(){
@@ -19,7 +19,7 @@ export default function Home(){
       <h2>Featured Guide</h2>
       <article className="featured">
         <Link href={`/${featured.slug}`} className="featuredThumb">
-          <Image src={postImage(featured)} alt={featured.title} fill priority sizes="(max-width:900px) 100vw, 640px"/>
+          <PostImage post={featured} fill priority sizes="(max-width:900px) 100vw, 640px"/>
         </Link>
         <div className="featuredBody">
           <Link className="chip" href={`/category/${featured.cat}`}>{catName(featured.cat)}</Link>

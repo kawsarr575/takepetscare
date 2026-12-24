@@ -1,15 +1,20 @@
 import Link from 'next/link';
-import Image from 'next/image';
-import {posts,catName,SITE,postImage,isoDate} from '@/lib/posts';
+import {existsSync} from 'fs';
+import path from 'path';
+import PostImage from '@/components/post-image';
+import {posts,catName,SITE,postImage,postImageFallback,isoDate} from '@/lib/posts';
 import Comments from '@/components/comments';
 import {Breadcrumbs} from '@/components/ui';
 import ShareButtons from '@/components/share';
 import RelatedSlider from '@/components/slider';
 import {notFound} from 'next/navigation';
 
+/* OG/schema image: webp if the file exists on this server, else svg. */
+const resolvedPostImage=p=>existsSync(path.join(process.cwd(),'public','images',`${p.slug}.webp`))?postImage(p):postImageFallback(p);
+
 export function generateStaticParams(){return posts.map(p=>({slug:p.slug}))}
 export async function generateMetadata({params}){const {slug}=await params;const p=posts.find(x=>x.slug===slug);if(!p)return{};
-  const url=`${SITE}/${p.slug}`,img=postImage(p);
+  const url=`${SITE}/${p.slug}`,img=resolvedPostImage(p);
   return {title:p.title,description:p.excerpt,alternates:{canonical:url},
     openGraph:{type:'article',siteName:'Take Pets Care',locale:'en_US',url,title:p.title,description:p.excerpt,
       publishedTime:isoDate(p),authors:['Kawsar Ahmed'],section:catName(p.cat),
@@ -31,7 +36,7 @@ export default async function Post({params}){
   return (
     <article className="article wrap">
       <Breadcrumbs items={[{label:'Home',href:'/'},{label:'Blog',href:'/blog'},{label:p.title}]}/>
-      <div className="heroThumb"><Image src={postImage(p)} alt={p.title} fill priority sizes="(max-width:1200px) 100vw, 1200px"/></div>
+      <div className="heroThumb"><PostImage post={p} fill priority sizes="(max-width:1200px) 100vw, 1200px"/></div>
       <ShareButtons title={p.title} slug={p.slug}/>
       <h1>{p.title}</h1>
       <div className="meta authorLine">
@@ -84,7 +89,7 @@ export default async function Post({params}){
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify([
         {'@context':'https://schema.org','@type':'Article',headline:p.title,description:p.excerpt,
-         image:SITE+postImage(p),datePublished:isoDate(p),dateModified:isoDate(p),
+         image:SITE+resolvedPostImage(p),datePublished:isoDate(p),dateModified:isoDate(p),
          author:{'@type':'Person',name:'Kawsar Ahmed'},
          publisher:{'@type':'Organization',name:'Take Pets Care',logo:{'@type':'ImageObject',url:SITE+'/logo.svg'}},
          mainEntityOfPage:{'@type':'WebPage','@id':`${SITE}/${p.slug}`}},
