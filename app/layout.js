@@ -1,9 +1,30 @@
 import './globals.css';
 import {Fraunces,Plus_Jakarta_Sans} from 'next/font/google';
 import {Header,Footer} from '@/components/ui';
+import {SITE} from '@/lib/posts';
 const heading=Fraunces({subsets:['latin'],variable:'--font-heading',display:'swap'});
 const body=Plus_Jakarta_Sans({subsets:['latin'],weight:['400','500','600','700','800'],variable:'--font-body',display:'swap'});
-export const metadata={title:'Take Pets Care — Indoor Cat Care, Made Simple',description:'Simple, vet-informed indoor cat care for apartment owners in the US, UK and Canada.'};
+export const metadata={
+  metadataBase:new URL(SITE),
+  title:{default:'Take Pets Care — Indoor Cat Care, Made Simple',template:'%s — Take Pets Care'},
+  description:'Simple, vet-informed indoor cat care for apartment owners in the US, UK and Canada.',
+  alternates:{canonical:'/',types:{'application/rss+xml':[{url:'/feed.xml',title:'Take Pets Care RSS'}]}},
+  openGraph:{type:'website',siteName:'Take Pets Care',locale:'en_US',url:SITE,
+    title:'Take Pets Care — Indoor Cat Care, Made Simple',
+    description:'Simple, vet-informed indoor cat care for apartment owners in the US, UK and Canada.',
+    images:[{url:'/og-default.jpg',width:1200,height:630,alt:'Take Pets Care'}]},
+  twitter:{card:'summary_large_image',title:'Take Pets Care — Indoor Cat Care, Made Simple',
+    description:'Simple, vet-informed indoor cat care for apartment owners.',images:['/og-default.jpg']},
+  robots:{index:true,follow:true},
+};
+const themeScript=`try{var t=localStorage.getItem('tpc-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}`;
+const websiteLd={'@context':'https://schema.org','@type':'WebSite',name:'Take Pets Care',url:SITE,
+  publisher:{'@type':'Organization',name:'Take Pets Care',logo:{'@type':'ImageObject',url:SITE+'/logo.svg'}}};
 export default function RootLayout({children}){
-  return <html lang="en" className={`${heading.variable} ${body.variable}`}><body><Header/><main>{children}</main><Footer/></body></html>
+  return <html lang="en" className={`${heading.variable} ${body.variable}`} suppressHydrationWarning>
+    <head><script dangerouslySetInnerHTML={{__html:themeScript}}/></head>
+    <body>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(websiteLd)}}/>
+      <Header/><main>{children}</main><Footer/>
+    </body></html>
 }

@@ -1,12 +1,20 @@
 import Link from 'next/link';
-import {posts,catName} from '@/lib/posts';
+import Image from 'next/image';
+import {posts,catName,SITE,postImage,isoDate} from '@/lib/posts';
+import Comments from '@/components/comments';
 import {Breadcrumbs} from '@/components/ui';
 import ShareButtons from '@/components/share';
 import RelatedSlider from '@/components/slider';
 import {notFound} from 'next/navigation';
 
 export function generateStaticParams(){return posts.map(p=>({slug:p.slug}))}
-export async function generateMetadata({params}){const {slug}=await params;const p=posts.find(x=>x.slug===slug);return p?{title:p.title+' — Take Pets Care',description:p.excerpt}:{}}
+export async function generateMetadata({params}){const {slug}=await params;const p=posts.find(x=>x.slug===slug);if(!p)return{};
+  const url=`${SITE}/${p.slug}`,img=postImage(p);
+  return {title:p.title,description:p.excerpt,alternates:{canonical:url},
+    openGraph:{type:'article',siteName:'Take Pets Care',locale:'en_US',url,title:p.title,description:p.excerpt,
+      publishedTime:isoDate(p),authors:['Kawsar Ahmed'],section:catName(p.cat),
+      images:[{url:img,width:1200,height:675,alt:p.title}]},
+    twitter:{card:'summary_large_image',title:p.title,description:p.excerpt,images:[img]}};}
 
 const toc=[
   ['short-answer','The short answer'],
@@ -23,7 +31,7 @@ export default async function Post({params}){
   return (
     <article className="article wrap">
       <Breadcrumbs items={[{label:'Home',href:'/'},{label:'Blog',href:'/blog'},{label:p.title}]}/>
-      <div className="heroThumb" style={{background:`linear-gradient(135deg,${p.hue},#134e4a)`}}>{p.emoji}</div>
+      <div className="heroThumb"><Image src={postImage(p)} alt={p.title} fill priority sizes="(max-width:1200px) 100vw, 1200px"/></div>
       <ShareButtons title={p.title} slug={p.slug}/>
       <h1>{p.title}</h1>
       <div className="meta authorLine">
@@ -74,6 +82,21 @@ export default async function Post({params}){
         </div>
       </div>
 
+      <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify([
+        {'@context':'https://schema.org','@type':'Article',headline:p.title,description:p.excerpt,
+         image:SITE+postImage(p),datePublished:isoDate(p),dateModified:isoDate(p),
+         author:{'@type':'Person',name:'Kawsar Ahmed'},
+         publisher:{'@type':'Organization',name:'Take Pets Care',logo:{'@type':'ImageObject',url:SITE+'/logo.svg'}},
+         mainEntityOfPage:{'@type':'WebPage','@id':`${SITE}/${p.slug}`}},
+        {'@context':'https://schema.org','@type':'FAQPage',mainEntity:[
+          {'@type':'Question',name:'How soon will I see a difference?',acceptedAnswer:{'@type':'Answer',text:'Most cats settle into a new routine within one to two weeks if you keep the timing consistent.'}},
+          {'@type':'Question',name:'Does this work in a studio apartment?',acceptedAnswer:{'@type':'Answer',text:'Yes — the routine is designed for small spaces. Placement and consistency matter more than square footage.'}}]},
+        {'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[
+          {'@type':'ListItem',position:1,name:'Home',item:SITE},
+          {'@type':'ListItem',position:2,name:'Blog',item:SITE+'/blog'},
+          {'@type':'ListItem',position:3,name:p.title,item:`${SITE}/${p.slug}`}]}
+      ])}}/>
+      <Comments slug={p.slug}/>
       <section className="related">
         <h2>Related guides</h2>
         <RelatedSlider posts={related}/>

@@ -1,5 +1,8 @@
 import Link from 'next/link';
-import {categories,catName} from '@/lib/posts';
+import Image from 'next/image';
+import HeaderSearch from '@/components/search';
+import ThemeToggle from '@/components/theme-toggle';
+import {categories,catName,postImage} from '@/lib/posts';
 
 /* Animated logo: cat, dog, bird, rabbit cycle, each ~2.5s, infinite loop (pure CSS). */
 function AnimalIcons(){
@@ -59,6 +62,7 @@ export function Header(){
         </div>
         <Link href="/about-us">About</Link>
         <Link href="/contact">Contact Us</Link>
+        <span className="headerActions"><HeaderSearch/><ThemeToggle/></span>
       </nav>
     </div></header>
   );
@@ -90,7 +94,7 @@ export function Breadcrumbs({items}){
 export function Card({p}){
   return (
     <article className="card">
-      <Link href={`/${p.slug}`} className="thumb" style={{background:`linear-gradient(135deg,${p.hue},#134e4a)`}}><span>{p.emoji}</span></Link>
+      <Link href={`/${p.slug}`} className="thumb"><Image src={postImage(p)} alt={p.title} fill sizes="(max-width:700px) 100vw, 380px" loading="lazy"/></Link>
       <div className="cardBody">
         <Link className="chip" href={`/category/${p.cat}`}>{catName(p.cat)}</Link>
         <h3><Link href={`/${p.slug}`}>{p.title}</Link></h3>
