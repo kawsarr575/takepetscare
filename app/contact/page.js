@@ -1,1 +1,2 @@
-export default function P(){return <article className="article"><h1>Contact Us</h1><p>Questions or corrections? Email <a href="mailto:admin@takepetscare.com">admin@takepetscare.com</a>. We reply within 2–3 business days.</p><p>For urgent health concerns, please contact your veterinarian directly.</p></article>}
+import {Breadcrumbs} from '@/components/ui';
+export default function P(){return <article className="article wrap"><Breadcrumbs items={[{label:'Home',href:'/'},{label:'Contact Us'}]}/><h1>Contact Us</h1><p>Questions or corrections? Email <a href="mailto:admin@takepetscare.com">admin@takepetscare.com</a>. We reply within 2–3 business days.</p><p>For urgent health concerns, please contact your veterinarian directly.</p></article>}

@@ -1,6 +1,6 @@
-import Link from 'next/link';import {posts,categories} from '@/lib/posts';import {Card} from '@/components/ui';
+import Link from 'next/link';import {posts,categories} from '@/lib/posts';import {Card,Breadcrumbs} from '@/components/ui';
 export default function Home(){return <>
-<section className="hero"><div className="wrap"><div className="eyebrow">Indoor cat care, made simple</div>
+<section className="hero"><div className="wrap"><Breadcrumbs items={[{label:'Home'}]}/><div className="eyebrow">Indoor cat care, made simple</div>
 <h1>Happy, healthy indoor cats — even in a small apartment</h1>
 <p className="lead">Practical, vet-informed guides for cat owners in the US, UK and Canada. No fluff, no guesswork — just what works in real homes.</p>
 <Link className="btn" href="/blog">Read Latest Tips →</Link><Link className="btn alt" href="/category/pet-food">Cat Nutrition Guides</Link>
