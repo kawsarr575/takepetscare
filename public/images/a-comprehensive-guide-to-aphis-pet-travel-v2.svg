@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-label="Take Pets Care illustration">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f766e"/><stop offset="1" stop-color="#e2725b"/></linearGradient></defs>
+<rect width="1200" height="675" fill="url(#g)"/>
+<circle cx="1050" cy="80" r="230" fill="#fff8f0" opacity="0.10"/><circle cx="90" cy="620" r="200" fill="#fff8f0" opacity="0.08"/><circle cx="600" cy="345" r="265" fill="#fff8f0" opacity="0.07"/>
+<g transform="translate(330 430) scale(1.2)" fill="#fff8f0">
+<ellipse cx="0" cy="40" rx="95" ry="70"/><circle cx="-70" cy="-45" r="58"/>
+<path d="M-118 -78 L-102 -138 L-62 -92 Z"/><path d="M-62 -92 L-28 -140 L-14 -80 Z"/>
+<path d="M82 72 Q170 60 155 -25 Q150 -60 118 -70" fill="none" stroke="#fff8f0" stroke-width="26" stroke-linecap="round"/>
+<circle cx="-88" cy="-52" r="7" fill="#0b3b36"/><circle cx="-48" cy="-52" r="7" fill="#0b3b36"/>
+<path d="M-72 -30 Q-68 -22 -60 -30" fill="none" stroke="#0b3b36" stroke-width="5" stroke-linecap="round"/></g>
+<g transform="translate(800 430) scale(1.15)"><rect x="-155" y="-72" width="310" height="190" rx="42" fill="#e2725b"/>
+<path d="M-70 -72 Q0 -148 70 -72" fill="none" stroke="#fff8f0" stroke-width="20" stroke-linecap="round"/>
+<rect x="-118" y="-34" width="150" height="118" rx="24" fill="#0b3b36"/>
+<circle cx="-43" cy="12" r="38" fill="#fff8f0"/>
+<path d="M-74 -12 L-66 -52 L-40 -24 Z M-40 -24 L-14 -54 L-8 -14 Z" fill="#fff8f0"/>
+<circle cx="-56" cy="6" r="5" fill="#0b3b36"/><circle cx="-30" cy="6" r="5" fill="#0b3b36"/>
+<path d="M62 -30 L62 82 M96 -30 L96 82 M130 -30 L130 82" stroke="#fff8f0" stroke-width="12" stroke-linecap="round"/>
+<rect x="-155" y="96" width="310" height="24" rx="12" fill="#f59e0b"/><g transform="translate(30 -215) rotate(18) scale(0.85)" fill="#fff8f0"><path d="M-150 18 Q-60 -28 120 -34 Q168 -34 164 -8 Q160 18 96 24 L-40 34 L-96 84 L-128 80 L-104 28 L-150 34 Z"/><path d="M-18 2 L-64 -84 L-24 -88 L34 -8 Z" fill="#14b8a6"/></g></g>
+<g transform="translate(108 92) scale(0.42)" fill="#fff8f0" opacity="0.95">
+<ellipse cx="0" cy="28" rx="52" ry="40"/>
+<ellipse cx="-62" cy="-18" rx="20" ry="30" transform="rotate(-20 -62 -18)"/>
+<ellipse cx="-22" cy="-42" rx="20" ry="32"/><ellipse cx="22" cy="-42" rx="20" ry="32"/>
+<ellipse cx="62" cy="-18" rx="20" ry="30" transform="rotate(20 62 -18)"/></g>
+<text x="158" y="104" font-family="Georgia,serif" font-size="30" font-weight="bold" fill="#fff8f0">Take Pets Care</text>
+</svg>

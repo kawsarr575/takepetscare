@@ -8,6 +8,7 @@ import RelatedSlider from '@/components/slider';
 import {notFound} from 'next/navigation';
 import {getPosts} from '@/lib/store';
 import {contentToHtml,htmlHeadings} from '@/lib/sanitize';
+import AdSense from '@/components/adsense';
 
 // Admin edits (rich-text content) must show without a rebuild.
 export const dynamic='force-dynamic';
@@ -56,7 +57,7 @@ export default async function Post({params}){
       <ShareButtons title={p.title} slug={p.slug}/>
       <h1>{p.title}</h1>
       <div className="meta authorLine">
-        <span>By Kawsar Ahmed, Editor &middot; {p.date} &middot; {p.read}</span>
+        <span>By <Link href="/author/kawsar-ahmed">Kawsar Ahmed</Link>, Editor &middot; {p.date} &middot; {p.read}</span>
         <Link className="chip" href={`/category/${p.cat}`}>{catName(p.cat)}</Link>
       </div>
 
@@ -105,7 +106,7 @@ export default async function Post({params}){
           </section>
             </>}
 
-          <ShareButtons title={p.title} slug={p.slug}/>
+          <AdSense placement="inArticle"/><ShareButtons title={p.title} slug={p.slug}/>
         </div>
       </div>
 

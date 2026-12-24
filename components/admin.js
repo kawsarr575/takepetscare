@@ -150,23 +150,26 @@ const NAV=[
   ['categories','Categories','folder'],
   ['comments','Comments','chat'],
   ['media','Media','image'],
+  ['subscribers','Subscribers','chat'],
+  ['affiliates','Affiliate links','external'],
+  ['analytics','Analytics','grid'],
   ['settings','Settings','gear'],
 ];
-const TITLES={dashboard:'Dashboard',posts:'Posts',categories:'Categories',comments:'Comments',media:'Media library',settings:'Settings'};
+const TITLES={dashboard:'Dashboard',posts:'Posts',categories:'Categories',comments:'Comments',media:'Media library',subscribers:'Subscribers',affiliates:'Affiliate links',analytics:'Analytics',settings:'Settings'};
 
 export function AdminApp({email}){
   const router=useRouter();
   const [tab,setTab]=useState('dashboard');
   const [posts,setPosts]=useState([]);const [cats,setCats]=useState([]);
-  const [comments,setComments]=useState([]);
+  const [comments,setComments]=useState([]);const [subs,setSubs]=useState([]);const [affs,setAffs]=useState([]);const [analytics,setAnalytics]=useState(null);const [settings,setSettings]=useState(null);const [affForm,setAffForm]=useState({name:'',slug:'',url:'',network:''});
   const [form,setForm]=useState(null);const [msg,setMsg]=useState('');
   const [catForm,setCatForm]=useState({name:'',slug:'',desc:''});
   const [query,setQuery]=useState('');const [statusFilter,setStatusFilter]=useState('all');
   const [sideOpen,setSideOpen]=useState(false);const [loading,setLoading]=useState(true);
   const [copied,setCopied]=useState('');
   const load=async()=>{
-    const [p,c,cm]=await Promise.all([api('/api/admin/posts'),api('/api/admin/categories'),api('/api/admin/comments')]);
-    setPosts(p.posts);setCats(c.categories);setComments(cm.comments);setLoading(false);};
+    const [p,c,cm,sb,af,an,st]=await Promise.all([api('/api/admin/posts'),api('/api/admin/categories'),api('/api/admin/comments'),api('/api/admin/subscribers'),api('/api/admin/affiliates'),api('/api/admin/analytics'),api('/api/admin/settings')]);
+    setPosts(p.posts);setCats(c.categories);setComments(cm.comments);setSubs(sb.subscribers);setAffs(af.affiliates);setAnalytics(an.analytics);setSettings(st.settings);setLoading(false);};
   useEffect(()=>{load().catch(e=>{setMsg(e.message);setLoading(false);});},[]);
   const set=(k,v)=>setForm(f=>({...f,[k]:v}));
   const go=t=>{setTab(t);setForm(null);setSideOpen(false);};
@@ -203,6 +206,12 @@ export function AdminApp({email}){
     router.push('/admin/login');router.refresh();};
   const copy=async url=>{try{await navigator.clipboard.writeText(url);setCopied(url);}catch{setCopied(url);}};
 
+  const saveSettings=async e=>{e.preventDefault();try{const d=await api('/api/admin/settings',{method:'PUT',body:JSON.stringify(settings)});setSettings(d.settings);setMsg('Settings saved.');}catch(err){setMsg(err.message);}};
+  const setN=(k,v)=>setSettings(s=>({...s,newsletter:{...s.newsletter,[k]:v}}));
+  const setA=(k,v)=>setSettings(s=>({...s,adsense:{...s.adsense,[k]:v}}));
+  const delSub=async email=>{if(!confirm('Remove subscriber?'))return;await api(`/api/admin/subscribers?email=${encodeURIComponent(email)}`,{method:'DELETE'});await load();};
+  const saveAff=async e=>{e.preventDefault();try{await api('/api/admin/affiliates',{method:'POST',body:JSON.stringify(affForm)});setAffForm({name:'',slug:'',url:'',network:''});setMsg('Affiliate link added.');await load();}catch(err){setMsg(err.message);}};
+  const delAff=async slug=>{if(!confirm('Delete affiliate link?'))return;await api(`/api/admin/affiliates?slug=${slug}`,{method:'DELETE'});await load();};
   const stats=useMemo(()=>({
     total:posts.length,
     published:posts.filter(p=>p.status==='published').length,
@@ -219,7 +228,7 @@ export function AdminApp({email}){
   const maxCat=Math.max(1,...catCounts.map(c=>c.n));
   const media=[...new Map(posts.filter(p=>p.featured).map(p=>[p.featured,p])).values()];
   const catName=slug=>cats.find(c=>c.slug===slug)?.name||slug;
-  const counts={posts:stats.total,categories:stats.cats,comments:stats.comments};
+  const counts={posts:stats.total,categories:stats.cats,comments:stats.comments,subscribers:subs.length,affiliates:affs.length};
 
   const postRow=p=><tr key={p.slug}>
     <td><div className="postCell">
@@ -285,7 +294,7 @@ export function AdminApp({email}){
               ['Drafts',stats.draft,'edit','amber'],
               ['Scheduled',stats.scheduled,'clock','blue'],
               ['Comments',stats.comments,'chat','coral'],
-              ['Categories',stats.cats,'folder','violet'],
+              ['Categories',stats.cats,'folder','violet'],['Subscribers',subs.length,'chat','teal'],['Page views',analytics?.total||0,'eye','green'],
             ].map(([label,n,icon,tone])=><article key={label} className="statCard">
               <span className={`statIcon ${tone}`}><Icon n={icon} s={21}/></span>
               <div><strong>{n}</strong><small>{label}</small></div>
@@ -436,7 +445,44 @@ export function AdminApp({email}){
           <p className="adminMuted mediaNote">Uploads are saved to <code>/uploads/</code>. Copy a URL and paste it into a post&apos;s featured image field.</p>
         </section>}
 
-        {tab==='settings'&&!loading&&<div className="dashGrid">
+        {tab==='subscribers'&&!loading&&<section className="panel">
+          <div className="panelHead wrapHead"><h2>Newsletter subscribers ({subs.length})</h2>
+          <a className="adminBtn" href="/api/admin/subscribers?format=csv">Export CSV</a></div>
+          {subs.length===0?<p className="adminMuted">No subscribers yet.</p>:
+          <div className="tableWrap"><table className="adminTable"><thead><tr><th>Email</th><th>Date</th><th>Source</th><th className="right">Actions</th></tr></thead>
+          <tbody>{subs.map(s=><tr key={s.email}><td><strong>{s.email}</strong></td><td>{String(s.date).slice(0,10)}</td><td>{s.source||'website'}</td>
+          <td><div className="rowActions"><button className="iconAction danger" onClick={()=>delSub(s.email)}><Icon n="trash" s={17}/></button></div></td></tr>)}</tbody></table></div>}
+        </section>}
+
+        {tab==='affiliates'&&!loading&&<div className="dashGrid uneven">
+          <section className="panel"><div className="panelHead"><h2>Affiliate links</h2></div>
+          {affs.length===0?<p className="adminMuted">No affiliate links yet. Use /go/slug in posts.</p>:
+          <div className="tableWrap"><table className="adminTable"><thead><tr><th>Name</th><th>Short link</th><th>Network</th><th>Clicks</th><th className="right">Actions</th></tr></thead>
+          <tbody>{affs.map(a=><tr key={a.slug}><td><strong>{a.name}</strong><small className="blockMuted">{a.url}</small></td>
+          <td><button className="textBtn" onClick={()=>copy('/go/'+a.slug)}>/go/{a.slug}</button></td><td>{a.network}</td><td>{a.clicks||0}</td>
+          <td><div className="rowActions"><button className="iconAction danger" onClick={()=>delAff(a.slug)}><Icon n="trash" s={17}/></button></div></td></tr>)}</tbody></table></div>}
+          </section>
+          <section className="panel"><div className="panelHead"><h2>Add affiliate link</h2></div>
+          <form className="adminForm compact" onSubmit={saveAff}>
+            <label>Name<input required value={affForm.name} onChange={e=>setAffForm({...affForm,name:e.target.value})}/></label>
+            <label>Slug<input value={affForm.slug} placeholder="auto" onChange={e=>setAffForm({...affForm,slug:e.target.value})}/></label>
+            <label>Affiliate URL<input required type="url" value={affForm.url} onChange={e=>setAffForm({...affForm,url:e.target.value})}/></label>
+            <label>Network<input value={affForm.network} placeholder="Amazon, Chewy…" onChange={e=>setAffForm({...affForm,network:e.target.value})}/></label>
+            <button className="adminBtn">Add link</button></form></section>
+        </div>}
+
+        {tab==='analytics'&&!loading&&<div className="dashGrid">
+          <section className="panel"><div className="panelHead"><h2>Page views</h2></div>
+            <p className="bigStat">{analytics?.total||0}</p><p className="adminMuted">Total recorded page views</p>
+            {Object.entries(analytics?.byDay||{}).sort().slice(-14).map(([d,n])=><div key={d} className="barRow"><span className="barLabel">{d}</span><strong>{n}</strong></div>)}
+          </section>
+          <section className="panel"><div className="panelHead"><h2>Top pages</h2></div>
+            {Object.entries(analytics?.byPath||{}).sort((a,b)=>b[1]-a[1]).slice(0,15).map(([path,n])=><div key={path} className="barRow"><span className="barLabel" title={path}>{path}</span><strong>{n}</strong></div>)}
+            {!analytics?.total&&<p className="adminMuted">Views will appear as visitors browse the site.</p>}
+          </section>
+        </div>}
+
+        {tab==='settings'&&!loading&&settings&&<div className="dashGrid">
           <section className="panel">
             <div className="panelHead"><h2>Website</h2></div>
             <dl className="settingList">
@@ -459,6 +505,31 @@ export function AdminApp({email}){
             </div>
             <p className="adminMuted mediaNote">Password reset links are emailed to the admin address and stay valid for 1 hour.</p>
           </section>
+          <section className="panel"><div className="panelHead"><h2>Newsletter connection</h2></div>
+            <form className="adminForm compact" onSubmit={saveSettings}>
+              <label>Provider<select value={settings.newsletter.provider} onChange={e=>setN('provider',e.target.value)}>
+                <option value="none">Store on this site only</option><option value="mailchimp">Mailchimp</option>
+                <option value="mailpoet">MailPoet</option><option value="gmail">Gmail SMTP</option></select></label>
+              {settings.newsletter.provider==='mailchimp'&&<><label>Mailchimp API key<input type="password" value={settings.newsletter.apiKey} onChange={e=>setN('apiKey',e.target.value)}/></label>
+              <label>Audience / List ID<input value={settings.newsletter.listId} onChange={e=>setN('listId',e.target.value)}/></label></>}
+              {settings.newsletter.provider==='mailpoet'&&<label>WordPress site URL<input value={settings.newsletter.siteUrl} placeholder="https://…" onChange={e=>setN('siteUrl',e.target.value)}/></label>}
+              {settings.newsletter.provider==='gmail'&&<><label>Gmail address<input value={settings.newsletter.smtpUser} onChange={e=>setN('smtpUser',e.target.value)}/></label>
+              <label>Gmail app password<input type="password" value={settings.newsletter.smtpPass} onChange={e=>setN('smtpPass',e.target.value)}/></label>
+              <label>From / notify email<input value={settings.newsletter.fromEmail} onChange={e=>setN('fromEmail',e.target.value)}/></label></>}
+              <button className="adminBtn">Save newsletter settings</button>
+              <p className="adminMuted">Subscribers are always stored here first, then synced to the connected provider.</p>
+            </form></section>
+          <section className="panel"><div className="panelHead"><h2>AdSense</h2></div>
+            <form className="adminForm compact" onSubmit={saveSettings}>
+              <label className="checkRow"><input type="checkbox" checked={settings.adsense.enabled} onChange={e=>setA('enabled',e.target.checked)}/> Enable ads</label>
+              <label>Ad code<textarea rows={5} value={settings.adsense.code} placeholder="Paste AdSense ad unit code" onChange={e=>setA('code',e.target.value)}/></label>
+              {['header','inArticle','sidebar','footer'].map(k=><label key={k} className="checkRow">
+                <input type="checkbox" checked={!!settings.adsense.placements[k]}
+                onChange={e=>setSettings(s=>({...s,adsense:{...s.adsense,placements:{...s.adsense.placements,[k]:e.target.checked}}}))}/> {k}</label>)}
+              <button className="adminBtn">Save AdSense settings</button></form></section>
+          <section className="panel"><div className="panelHead"><h2>Backup</h2></div>
+            <p className="adminMuted">Download posts, categories, comments, subscribers, affiliate links and settings as JSON. API keys are excluded.</p>
+            <a className="adminBtn" href="/api/admin/backup">Download backup JSON</a></section>
         </div>}
       </main>
     </div>

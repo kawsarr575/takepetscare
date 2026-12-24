@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-label="Take Pets Care illustration">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#115e59"/><stop offset="1" stop-color="#134e4a"/></linearGradient></defs>
+<rect width="1200" height="675" fill="url(#g)"/>
+<circle cx="1050" cy="80" r="230" fill="#fff8f0" opacity="0.10"/><circle cx="90" cy="620" r="200" fill="#fff8f0" opacity="0.08"/><circle cx="600" cy="345" r="265" fill="#fff8f0" opacity="0.07"/>
+<g transform="translate(330 400) scale(1.25)">
+<ellipse cx="0" cy="20" rx="72" ry="92" fill="#fff8f0"/>
+<circle cx="18" cy="-78" r="46" fill="#fff8f0"/>
+<path d="M58 -88 L118 -68 L58 -48 Z" fill="#f59e0b"/>
+<path d="M-8 -118 Q10 -168 52 -160 Q30 -132 34 -112 Z" fill="#e2725b"/>
+<path d="M-62 0 Q-10 -30 28 30 Q-18 78 -58 52 Z" fill="#14b8a6"/>
+<path d="M-30 104 L-78 178 L-18 168 L6 190 L14 108 Z" fill="#e2725b"/>
+<circle cx="30" cy="-86" r="7" fill="#0b3b36"/>
+<path d="M-120 196 L120 196" stroke="#8a5a3b" stroke-width="14" stroke-linecap="round"/></g>
+<g transform="translate(810 430) scale(1.2)"><g transform="translate(0 -70) scale(0.95)"><path d="M-105 0 Q-30 -68 62 -38 L118 -78 L104 0 L118 78 L62 38 Q-30 68 -105 0Z" fill="#14b8a6"/><circle cx="-58" cy="-12" r="10" fill="#fff8f0"/></g><path d="M-130 0 A130 78 0 0 0 130 0 Z" fill="#e2725b"/><ellipse cx="0" cy="0" rx="130" ry="24" fill="#f4c7a1"/><path d="M-95 -6 Q-45 -30 0 -8 Q45 -30 95 -6 Q45 8 0 -2 Q-45 8 -95 -6Z" fill="#14b8a6"/></g>
+<g transform="translate(108 92) scale(0.42)" fill="#fff8f0" opacity="0.95">
+<ellipse cx="0" cy="28" rx="52" ry="40"/>
+<ellipse cx="-62" cy="-18" rx="20" ry="30" transform="rotate(-20 -62 -18)"/>
+<ellipse cx="-22" cy="-42" rx="20" ry="32"/><ellipse cx="22" cy="-42" rx="20" ry="32"/>
+<ellipse cx="62" cy="-18" rx="20" ry="30" transform="rotate(20 62 -18)"/></g>
+<text x="158" y="104" font-family="Georgia,serif" font-size="30" font-weight="bold" fill="#fff8f0">Take Pets Care</text>
+</svg>

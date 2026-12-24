@@ -2,6 +2,7 @@ import Link from 'next/link';
 import PostImage from '@/components/post-image';
 import {posts,categories,catName} from '@/lib/posts';
 import {Card,Breadcrumbs} from '@/components/ui';
+import Newsletter from '@/components/newsletter';
 
 export default function Home(){
   const featured=posts[0];
@@ -45,6 +46,6 @@ export default function Home(){
     })}
 
     <section className="wrap trust"><div><h3>🐾 Researched, not copied</h3><p>Every guide cites trusted sources like Cornell, ASPCA and iCatCare.</p></div><div><h3>🏠 Made for small spaces</h3><p>Studios, rentals and apartments — advice that fits your actual home.</p></div><div><h3>💬 Plain English</h3><p>Clear steps, honest limits, and when to call the vet.</p></div></section>
-    <section className="wrap"><div className="news"><h2>One helpful cat tip a week</h2><p>Join indoor cat owners getting our free checklist and weekly tips.</p><input placeholder="Your email address"/><button>Subscribe</button></div></section>
+    <section className="wrap"><div className="news"><h2>One helpful cat tip a week</h2><p>Join indoor cat owners getting our free checklist and weekly tips.</p><Newsletter/></div></section>
   </>;
 }

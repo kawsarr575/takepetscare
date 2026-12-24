@@ -3,6 +3,8 @@ import {Fraunces,Plus_Jakarta_Sans} from 'next/font/google';
 import {Header,Footer} from '@/components/ui';
 import {Chrome} from '@/components/chrome';
 import {SITE} from '@/lib/posts';
+import Analytics from '@/components/analytics';
+import AdSense from '@/components/adsense';
 const heading=Fraunces({subsets:['latin'],variable:'--font-heading',display:'swap'});
 const body=Plus_Jakarta_Sans({subsets:['latin'],weight:['400','500','600','700','800'],variable:'--font-body',display:'swap'});
 export const metadata={
@@ -26,6 +28,6 @@ export default function RootLayout({children}){
     <head><script dangerouslySetInnerHTML={{__html:themeScript}}/></head>
     <body>
       <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(websiteLd)}}/>
-      <Chrome><Header/></Chrome><main>{children}</main><Chrome><Footer/></Chrome>
+      <Analytics/><Chrome><Header/></Chrome><AdSense placement="header"/><main>{children}</main><AdSense placement="footer"/><Chrome><Footer/></Chrome>
     </body></html>
 }
