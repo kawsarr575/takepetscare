@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-label="Covered vs Uncovered Litter Box: Which Do Indoor Cats Actually Prefer?">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e2725b"/><stop offset="1" stop-color="#0b3b36"/></linearGradient></defs>
+<rect width="1200" height="675" fill="url(#g)"/>
+<circle cx="1030" cy="110" r="190" fill="#0f766e" opacity="0.28"/><circle cx="1120" cy="590" r="150" fill="#fff8f0" opacity="0.12"/>
+<g fill="#fff8f0" opacity="0.95" transform="translate(930 390) rotate(-18)">
+<ellipse cx="0" cy="55" rx="78" ry="62"/><ellipse cx="-95" cy="-5" rx="34" ry="48"/><ellipse cx="-35" cy="-48" rx="36" ry="52"/><ellipse cx="35" cy="-48" rx="36" ry="52"/><ellipse cx="95" cy="-5" rx="34" ry="48"/></g>
+<text x="80" y="105" font-family="Georgia,serif" font-size="30" letter-spacing="5" fill="#ffd9cf" font-weight="bold">TAKE PETS CARE</text>
+<rect x="80" y="132" width="92" height="8" rx="4" fill="#0f766e"/>
+<text x="80" y="207" font-family="Georgia,serif" font-size="54" font-weight="bold" fill="#fff8f0"><tspan x="80" dy="0">Covered vs Uncovered</tspan><tspan x="80" dy="62">Litter Box: Which Do</tspan><tspan x="80" dy="62">Indoor Cats Actually</tspan><tspan x="80" dy="62">Prefer?</tspan></text>
+<text x="80" y="610" font-family="Arial,sans-serif" font-size="26" fill="#d7f0ea">Indoor cat care, made simple</text>
+</svg>

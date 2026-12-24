@@ -13,9 +13,9 @@ export const metadata={
   openGraph:{type:'website',siteName:'Take Pets Care',locale:'en_US',url:SITE,
     title:'Take Pets Care — Indoor Cat Care, Made Simple',
     description:'Simple, vet-informed indoor cat care for apartment owners in the US, UK and Canada.',
-    images:[{url:'/og-default.jpg',width:1200,height:630,alt:'Take Pets Care'}]},
+    images:[{url:'/og-default.svg',width:1200,height:630,alt:'Take Pets Care'}]},
   twitter:{card:'summary_large_image',title:'Take Pets Care — Indoor Cat Care, Made Simple',
-    description:'Simple, vet-informed indoor cat care for apartment owners.',images:['/og-default.jpg']},
+    description:'Simple, vet-informed indoor cat care for apartment owners.',images:['/og-default.svg']},
   robots:{index:true,follow:true},
 };
 const themeScript=`try{var t=localStorage.getItem('tpc-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}`;
