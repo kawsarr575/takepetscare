@@ -1,14 +1,14 @@
 import Link from 'next/link';
 import PostImage from '@/components/post-image';
 import {posts,visibleCategories,categoryHasPosts,catName} from '@/lib/posts';
-import {Card,Breadcrumbs} from '@/components/ui';
+import {Card} from '@/components/ui';
 import Newsletter from '@/components/newsletter';
 
 export default function Home(){
   const featured=posts[0];
   const latest=posts.slice(1,7);
   return <>
-    <section className="hero"><div className="wrap"><Breadcrumbs items={[{label:'Home'}]}/><div className="eyebrow">Indoor cat care, made simple</div>
+    <section className="hero"><div className="wrap"><div className="eyebrow">Indoor cat care, made simple</div>
       <h1>Happy, healthy indoor cats — even in a small apartment</h1>
       <p className="lead">Practical, vet-informed guides for cat owners in the US, UK, Canada and Australia. No fluff, no guesswork — just what works in real homes.</p>
       <Link className="btn" href="/blog">Read Latest Tips →</Link>{categoryHasPosts('pet-food')&&<Link className="btn alt" href="/category/pet-food">Cat Nutrition Guides</Link>}
