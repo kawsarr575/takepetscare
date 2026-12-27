@@ -28,7 +28,7 @@ export async function generateMetadata({params}){const {slug}=await params;const
   const url=`${SITE}/${p.slug}`,img=resolvedPostImage(p);
   return {title,description:desc,alternates:{canonical:url},
     openGraph:{type:'article',siteName:'Take Pets Care',locale:'en_US',url,title,description:desc,
-      publishedTime:isoDate(p),authors:['Kawsar Ahmed'],section:catName(p.cat),
+      publishedTime:isoDate(p),authors:['Take Pets Care'],section:catName(p.cat),
       images:[{url:img,width:1200,height:675,alt:p.title}]},
     twitter:{card:'summary_large_image',title,description:desc,images:[img]}};}
 
@@ -59,7 +59,7 @@ export default async function Post({params}){
       <ShareButtons title={p.title} slug={p.slug}/>
       <h1>{p.title}</h1>
       <div className="meta authorLine">
-        <span>By <Link href="/author/kawsar-ahmed">Kawsar Ahmed</Link>, Editor &middot; {p.date} &middot; {p.read}</span>
+        <span>By <Link href="/author/take-pets-care">Take Pets Care</Link> &middot; {p.date} &middot; {p.read}</span>
         <Link className="chip" href={`/category/${p.cat}`}>{catName(p.cat)}</Link>
       </div>
 
@@ -126,7 +126,7 @@ export default async function Post({params}){
       <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify([
         {'@context':'https://schema.org','@type':'Article',headline:p.title,description:p.excerpt,
          image:SITE+resolvedPostImage(p),datePublished:isoDate(p),dateModified:isoDate(p),
-         author:{'@type':'Person',name:'Kawsar Ahmed'},
+         author:{'@type':'Organization',name:'Take Pets Care',url:SITE},
          publisher:{'@type':'Organization',name:'Take Pets Care',logo:{'@type':'ImageObject',url:SITE+'/api/branding/logo'}},
          mainEntityOfPage:{'@type':'WebPage','@id':`${SITE}/${p.slug}`}},
         ...((faqPairs.length||!rich)?[{'@context':'https://schema.org','@type':'FAQPage',mainEntity:

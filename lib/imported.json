@@ -62,7 +62,8 @@
     "cat feeding schedule",
     "cat play"
    ],
-   "emoji": "🐱"
+   "emoji": "🐱",
+   "author": "Take Pets Care"
   },
   {
    "slug": "traveling-with-a-cat-checklist",
@@ -89,7 +90,8 @@
     "car travel with cats",
     "pet travel tips"
    ],
-   "emoji": "✈️"
+   "emoji": "✈️",
+   "author": "Take Pets Care"
   },
   {
    "slug": "essential-indoor-cat-accessories-small-apartments",
@@ -116,7 +118,8 @@
     "cat tree",
     "window perch"
    ],
-   "emoji": "🏠"
+   "emoji": "🏠",
+   "author": "Take Pets Care"
   },
   {
    "slug": "best-small-pets-for-apartment-living",
@@ -144,7 +147,8 @@
     "rabbits",
     "beginner pets"
    ],
-   "emoji": "🐹"
+   "emoji": "🐹",
+   "author": "Take Pets Care"
   },
   {
    "slug": "signs-your-cat-needs-a-vet",
@@ -171,7 +175,8 @@
     "cat care",
     "emergency signs"
    ],
-   "emoji": "🐱"
+   "emoji": "🐱",
+   "author": "Take Pets Care"
   },
   {
    "slug": "how-to-choose-cat-food-read-labels",
@@ -198,7 +203,8 @@
     "pet food labels",
     "cat care"
    ],
-   "emoji": "🐱"
+   "emoji": "🐱",
+   "author": "Take Pets Care"
   },
   {
    "slug": "cat-proofing-your-apartment",
@@ -225,7 +231,8 @@
     "cat-proofing",
     "pet safety"
    ],
-   "emoji": "🏠"
+   "emoji": "🏠",
+   "author": "Take Pets Care"
   }
  ]
 }
