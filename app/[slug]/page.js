@@ -127,7 +127,7 @@ export default async function Post({params}){
         {'@context':'https://schema.org','@type':'Article',headline:p.title,description:p.excerpt,
          image:SITE+resolvedPostImage(p),datePublished:isoDate(p),dateModified:isoDate(p),
          author:{'@type':'Person',name:'Kawsar Ahmed'},
-         publisher:{'@type':'Organization',name:'Take Pets Care',logo:{'@type':'ImageObject',url:SITE+'/logo.svg'}},
+         publisher:{'@type':'Organization',name:'Take Pets Care',logo:{'@type':'ImageObject',url:SITE+'/api/branding/logo'}},
          mainEntityOfPage:{'@type':'WebPage','@id':`${SITE}/${p.slug}`}},
         ...((faqPairs.length||!rich)?[{'@context':'https://schema.org','@type':'FAQPage',mainEntity:
           (faqPairs.length?faqPairs:[

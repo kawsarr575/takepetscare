@@ -551,7 +551,7 @@ export function AdminApp({email}){
             {[['logo','Logo','Shown in the website header and footer. PNG, JPG, WebP or SVG, up to 2 MB.','image/png,image/jpeg,image/webp,image/svg+xml'],
               ['favicon','Favicon','The small icon in the browser tab. PNG, ICO or SVG (square works best), up to 512 KB.','image/png,image/x-icon,image/vnd.microsoft.icon,image/svg+xml']]
             .map(([kind,label,hint,accept])=><div key={kind} className="brandingRow">
-              <img className="brandingPreview" src={branding?.[kind]?.url||(kind==='logo'?'/logo.svg':'/favicon.svg')} alt={`Current ${label.toLowerCase()}`}/>
+              <img className="brandingPreview" src={branding?.[kind]?.url||`/api/branding/${kind}`} alt={`Current ${label.toLowerCase()}`}/>
               <div className="brandingInfo">
                 <strong>{label}</strong>
                 <span className="adminMuted">{branding?.[kind]?.custom?'Custom file uploaded.':'Using the default.'} {hint}</span>

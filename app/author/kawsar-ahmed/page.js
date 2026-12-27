@@ -12,9 +12,9 @@ export const metadata={
   openGraph:{type:'profile',siteName:'Take Pets Care',locale:'en_US',url:AUTHOR_URL,
     title:'Kawsar Ahmed, Editor — Take Pets Care',description,
     firstName:'Kawsar',lastName:'Ahmed',username:'kawsar-ahmed',
-    images:[{url:'/og-default.svg',width:1200,height:630,alt:'Kawsar Ahmed — Take Pets Care'}]},
+    images:[{url:'/images/og-default.svg',width:1200,height:630,alt:'Kawsar Ahmed — Take Pets Care'}]},
   twitter:{card:'summary_large_image',title:'Kawsar Ahmed, Editor — Take Pets Care',
-    description,images:['/og-default.svg']},
+    description,images:['/images/og-default.svg']},
   robots:{index:true,follow:true},
 };
 
