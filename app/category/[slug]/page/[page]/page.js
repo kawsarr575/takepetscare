@@ -1,9 +1,12 @@
-import {posts,categories,visibleCategories,categoryHasPosts,totalPagesFor} from '@/lib/posts';
+import {publicPosts,categories,visibleCategoriesFor,categoryHasPosts,totalPagesFor} from '@/lib/posts';
+
+export const revalidate=60;
 import Archive from '@/components/archive';
 import {notFound} from 'next/navigation';
 
 export function generateStaticParams(){
-  return visibleCategories.flatMap(c=>{
+  const posts=publicPosts();
+  return visibleCategoriesFor().flatMap(c=>{
     const total=totalPagesFor(posts.filter(p=>p.cat===c.slug));
     return Array.from({length:Math.max(0,total-1)},(_,i)=>({slug:c.slug,page:String(i+2)}));
   });
@@ -19,7 +22,7 @@ export default async function CatPage({params}){
   const {slug,page}=await params;
   const c=categories.find(x=>x.slug===slug);
   if(!c||!categoryHasPosts(slug)) notFound();
-  const list=posts.filter(p=>p.cat===slug);
+  const list=publicPosts().filter(p=>p.cat===slug);
   const n=Number(page);
   if(!Number.isInteger(n)||n<2||n>totalPagesFor(list)) notFound();
   return <Archive

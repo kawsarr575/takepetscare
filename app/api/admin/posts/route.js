@@ -16,10 +16,20 @@ function cleanPost(b,existing={}){
     content:contentToHtml(b.content), // sanitized HTML only
     featured:String(b.featured||'').trim(),
     alt:String(b.alt||title).trim(),
-    seoTitle:String(b.seoTitle||title).trim(),
-    seoDescription:String(b.seoDescription||b.excerpt||'').trim(),
+    seoTitle:String(b.seoTitle||title).trim().slice(0,200),
+    seoDescription:String(b.seoDescription||b.excerpt||'').trim().slice(0,400),
+    /* Internal SEO planning fields: stored with the post, shown only
+       in the admin editor, never rendered on public pages. */
+    primaryKeyword:String(b.primaryKeyword||'').trim().slice(0,160),
+    secondaryKeywords:(Array.isArray(b.secondaryKeywords)?b.secondaryKeywords
+      :String(b.secondaryKeywords||'').split(','))
+      .map(k=>String(k).trim().slice(0,160)).filter(Boolean).slice(0,12),
+    searchIntent:String(b.searchIntent||'').trim().slice(0,300),
+    researchNotes:String(b.researchNotes||'').trim().slice(0,4000),
+    author:'Take Pets Care',
     status,
-    scheduledAt:status==='scheduled'?String(b.scheduledAt||''):'',
+    publishAt:status==='scheduled'?String(b.publishAt||b.scheduledAt||'').trim():'',
+    scheduledAt:status==='scheduled'?String(b.publishAt||b.scheduledAt||'').trim():'',
     date:existing.date||new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}),
     updatedAt:new Date().toISOString()};
 }

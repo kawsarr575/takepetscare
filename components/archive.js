@@ -1,6 +1,6 @@
 import {Card,Breadcrumbs} from '@/components/ui';
 import Pagination from '@/components/pagination';
-import {pageSlice,totalPagesFor} from '@/lib/posts';
+import {pageSlice,totalPagesFor} from '@/lib/site';
 
 /* Shared blog/category archive: grid of 6 + numbered pagination. */
 export default function Archive({crumbs,eyebrow,title,lead,list,base,page=1,emptyText}){

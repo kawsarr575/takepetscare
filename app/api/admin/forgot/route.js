@@ -1,5 +1,5 @@
 import {createResetToken,adminConfig} from '@/lib/auth';
-import {SITE} from '@/lib/posts';
+import {SITE} from '@/lib/site';
 import {clientIp,rateHit,tooMany,bodyTooLarge} from '@/lib/security';
 
 /* Forgot password: emails a 1-hour reset link to the admin email.

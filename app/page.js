@@ -1,10 +1,14 @@
 import Link from 'next/link';
 import PostImage from '@/components/post-image';
-import {posts,visibleCategories,categoryHasPosts,catName} from '@/lib/posts';
+import {publicPosts,visibleCategoriesFor,categoryHasPosts,catName} from '@/lib/posts';
+
+export const revalidate=60;
 import {Card} from '@/components/ui';
 import Newsletter from '@/components/newsletter';
 
 export default function Home(){
+  const posts=publicPosts();
+  const visibleCategories=visibleCategoriesFor();
   const featured=posts[0];
   const latest=posts.slice(1,7);
   return <>

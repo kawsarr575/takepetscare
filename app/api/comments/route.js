@@ -1,6 +1,6 @@
 import {promises as fs} from 'fs';
 import path from 'path';
-import {posts} from '@/lib/posts';
+import {publicPosts} from '@/lib/posts';
 import {clientIp,rateHit,tooMany,bodyTooLarge} from '@/lib/security';
 
 /* Comments are moderated: every new comment is stored as "pending" and is
@@ -36,7 +36,7 @@ export async function POST(req){
   const slug=clean(body.slug,120);
   const name=clean(body.name,60);
   const text=clean(body.text,1000);
-  if(!posts.some(p=>p.slug===slug)) return Response.json({error:'Unknown post'},{status:404});
+  if(!publicPosts().some(p=>p.slug===slug)) return Response.json({error:'Unknown post'},{status:404});
   /* Honeypot filled or submitted impossibly fast = bot. Pretend success,
      store nothing. Same response shape as a real pending comment. */
   if(body.website || (body.elapsed!=null && body.elapsed<2000)){

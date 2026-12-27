@@ -1,20 +1,28 @@
 'use client';
-import {useMemo,useRef,useState,useEffect} from 'react';
+import {useRef,useState,useEffect} from 'react';
 import Link from 'next/link';
-import {posts,catName} from '@/lib/posts';
 
-/* Header search: instant client-side search over post titles/excerpts/categories. */
+/* Header search: queries /api/search (public posts only), so scheduled
+   posts stay hidden until their publish time. */
 export default function HeaderSearch(){
   const [open,setOpen]=useState(false);
   const [q,setQ]=useState('');
+  const [results,setResults]=useState([]);
   const inputRef=useRef(null);
   useEffect(()=>{ if(open) inputRef.current?.focus(); },[open]);
-  const results=useMemo(()=>{
-    const s=q.trim().toLowerCase();
-    if(s.length<2) return [];
-    return posts.filter(p=>(p.title+' '+p.excerpt+' '+catName(p.cat)).toLowerCase().includes(s)).slice(0,6);
+  useEffect(()=>{
+    const s=q.trim();
+    if(s.length<2){setResults([]);return;}
+    const ctrl=new AbortController();
+    const t=setTimeout(()=>{
+      fetch(`/api/search?q=${encodeURIComponent(s)}`,{signal:ctrl.signal})
+        .then(r=>r.ok?r.json():{results:[]})
+        .then(d=>setResults(d.results||[]))
+        .catch(()=>{});
+    },200);
+    return ()=>{clearTimeout(t);ctrl.abort();};
   },[q]);
-  const close=()=>{setOpen(false);setQ('');};
+  const close=()=>{setOpen(false);setQ('');setResults([]);};
   return (
     <div className="headerSearch">
       <button type="button" className="iconBtn" aria-label="Search articles" aria-expanded={open}
@@ -28,7 +36,7 @@ export default function HeaderSearch(){
             results.length? <ul className="searchResults">{results.map(p=>(
               <li key={p.slug}><Link href={`/${p.slug}`} onClick={close}>
                 <span className="searchEmoji">{p.emoji}</span>
-                <span><strong>{p.title}</strong><small>{catName(p.cat)} · {p.read}</small></span>
+                <span><strong>{p.title}</strong><small>{p.category} · {p.read}</small></span>
               </Link></li>))}</ul>
             : <p className="searchEmpty">No guides found for “{q}”. Try “litter” or “treats”.</p>
           )}

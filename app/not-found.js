@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import HeaderSearch from '@/components/search';
-import {posts,visibleCategories,catName} from '@/lib/posts';
+import {publicPosts,visibleCategoriesFor,catName} from '@/lib/posts';
 
 export const metadata={
   title:'Page Not Found',
@@ -23,7 +23,8 @@ function CatFace(){
 }
 
 export default function NotFound(){
-  const popular=posts.slice(0,3);
+  const popular=publicPosts().slice(0,3);
+  const visibleCategories=visibleCategoriesFor();
   return (
     <section className="nf-wrap wrap">
       <div className="nf-paws" aria-hidden="true"><span>🐾</span><span>🐾</span><span>🐾</span></div>

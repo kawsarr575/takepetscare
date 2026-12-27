@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import PostImage from '@/components/post-image';
-import {visibleCategories,catName} from '@/lib/posts';
+import {catName} from '@/lib/site';
 
 /* Animated logo: cat, dog, bird, rabbit cycle, each ~2.5s, infinite loop (pure CSS). */
 export function AnimalIcons(){

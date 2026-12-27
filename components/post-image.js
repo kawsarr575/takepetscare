@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import {postImage} from '@/lib/posts';
+import {postImage} from '@/lib/site';
 
 /* Featured image: related SVG illustration, always present in git. */
 export default function PostImage({post,alt,...props}){

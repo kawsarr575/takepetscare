@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import PostImage from '@/components/post-image';
-import {posts,catName,SITE,postImage,isoDate} from '@/lib/posts';
+import {posts,publicPosts,isPostPublic,catName,SITE,postImage,isoDate} from '@/lib/posts';
 import Comments from '@/components/comments';
 import {Breadcrumbs} from '@/components/ui';
 import ShareButtons from '@/components/share';
@@ -17,19 +17,22 @@ export const dynamic='force-dynamic';
 async function storedPost(slug){
   try{return (await getPosts()).find(x=>x.slug===slug)||null;}catch{return null;}
 }
-const isLive=sp=>!sp||sp.status==='published'||
-  (sp.status==='scheduled'&&sp.scheduledAt&&new Date(sp.scheduledAt)<=new Date());
+/* A post is live only when its publishAt has passed (seed data) and
+   any admin-store override is not draft/future-scheduled. */
+const isLive=(p,sp)=>isPostPublic(p)&&(!sp||sp.status==='published'||
+  (sp.status==='scheduled'&&(sp.publishAt||sp.scheduledAt)&&
+   new Date(sp.publishAt||sp.scheduledAt)<=new Date()));
 
 const resolvedPostImage=p=>postImage(p);
 
-export function generateStaticParams(){return posts.map(p=>({slug:p.slug}))}
-export async function generateMetadata({params}){const {slug}=await params;const p=posts.find(x=>x.slug===slug);if(!p)return{};
+export function generateStaticParams(){return publicPosts().map(p=>({slug:p.slug}))}
+export async function generateMetadata({params}){const {slug}=await params;const p=posts.find(x=>x.slug===slug);if(!p||!isPostPublic(p))return{};
   const sp=await storedPost(slug);
   const title=sp?.seoTitle||sp?.title||p.title,desc=sp?.seoDescription||sp?.excerpt||p.excerpt;
   const url=`${SITE}/${p.slug}`,img=resolvedPostImage(p);
-  return {title,description:desc,alternates:{canonical:url},
+  return {title,description:desc,alternates:{canonical:url},robots:{index:true,follow:true},
     openGraph:{type:'article',siteName:'Take Pets Care',locale:'en_US',url,title,description:desc,
-      publishedTime:isoDate(p),authors:['Take Pets Care'],section:catName(p.cat),
+      publishedTime:p.publishAt||isoDate(p),authors:['Take Pets Care'],section:catName(p.cat),
       images:[{url:img,width:1200,height:675,alt:p.title}]},
     twitter:{card:'summary_large_image',title,description:desc,images:[img]}};}
 
@@ -45,14 +48,15 @@ export default async function Post({params}){
   const p=posts.find(x=>x.slug===slug);
   if(!p) notFound();
   const sp=await storedPost(slug);
-  if(!isLive(sp)) notFound();
+  if(!isLive(p,sp)) notFound();
   const rawHtml=contentToHtml(sp?.content||p.content||'');
   const contentHtml=faqAccordion(rawHtml);
   const faqPairs=extractFaq(rawHtml);
   const headings=htmlHeadings(contentHtml);
   const rich=headings.length>0; // editor content with H2s drives body + TOC
   const tocItems=rich?headings:toc;
-  const related=[...posts.filter(x=>x.slug!==p.slug&&x.cat===p.cat),...posts.filter(x=>x.slug!==p.slug&&x.cat!==p.cat)];
+  const pub=publicPosts();
+  const related=[...pub.filter(x=>x.slug!==p.slug&&x.cat===p.cat),...pub.filter(x=>x.slug!==p.slug&&x.cat!==p.cat)];
   return (
     <article className="article wrap">
       <Breadcrumbs items={[{label:'Home',href:'/'},{label:'Blog',href:'/blog'},{label:p.title}]}/>
@@ -126,7 +130,7 @@ export default async function Post({params}){
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify([
         {'@context':'https://schema.org','@type':'Article',headline:p.title,description:p.excerpt,
-         image:SITE+resolvedPostImage(p),datePublished:isoDate(p),dateModified:isoDate(p),
+         image:SITE+resolvedPostImage(p),datePublished:p.publishAt||isoDate(p),dateModified:p.modified||p.publishAt||isoDate(p),
          author:{'@type':'Organization',name:'Take Pets Care',url:SITE},
          publisher:{'@type':'Organization',name:'Take Pets Care',logo:{'@type':'ImageObject',url:SITE+'/api/branding/logo'}},
          mainEntityOfPage:{'@type':'WebPage','@id':`${SITE}/${p.slug}`}},

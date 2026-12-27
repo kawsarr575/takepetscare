@@ -2,7 +2,7 @@ import Link from 'next/link';
 import HeaderSearch from '@/components/search';
 import ThemeToggle from '@/components/theme-toggle';
 import {AnimalIcons} from '@/components/ui';
-import {visibleCategories} from '@/lib/posts';
+import {visibleCategoriesFor} from '@/lib/posts';
 import {getBranding} from '@/lib/branding';
 
 /* Server-only header/footer: reads branding settings from data/, so
@@ -20,6 +20,7 @@ export async function Logo(){
 }
 
 export function Header(){
+  const visibleCategories=visibleCategoriesFor();
   return (
     <header className="header"><div className="wrap nav"><Logo/>
       <nav className="mainNav">
@@ -40,6 +41,7 @@ export function Header(){
 }
 
 export function Footer(){
+  const visibleCategories=visibleCategoriesFor();
   return (
     <footer className="footer"><div className="wrap foot">
       <div><Logo/><p>Simple, vet-informed indoor cat care for apartment owners in the US, UK, Canada and Australia.</p></div>

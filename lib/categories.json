@@ -1,0 +1,37 @@
+[
+ {
+  "slug": "pet-care-tips",
+  "name": "Pet Care Tips",
+  "desc": "Practical pet care tips with a growing focus on indoor cat care for apartment owners in the US, UK, Canada and Australia. Find checklists and guides for litter, feeding, play, grooming and everyday routines that fit small homes and busy schedules."
+ },
+ {
+  "slug": "traveling-with-pets",
+  "name": "Traveling with Pets",
+  "desc": "Advice for traveling with pets by car, plane and on holiday, from carriers and packing lists to pet-friendly stays and travel paperwork. Plan calmer, safer trips for dogs, cats and small pets."
+ },
+ {
+  "slug": "pet-accessories",
+  "name": "Pet Accessories",
+  "desc": "Guides to pet accessories for everyday life, from beds, carriers and coats to grooming tools and travel gear. Compare features, fit and comfort to choose practical items for dogs, cats and small pets."
+ },
+ {
+  "slug": "small-pets-and-exotics",
+  "name": "Small Pets and Exotics",
+  "desc": "Care guides for small pets and exotic animals, from housing, feeding and enrichment to legal and practical questions to check before bringing one home. Responsible care starts with research and the right setup."
+ },
+ {
+  "slug": "health-and-wellness",
+  "name": "Health and Wellness",
+  "desc": "Guides on pet health and everyday wellbeing, from routine care and grooming to noticing changes and knowing when to see a veterinarian. Practical, general information to help owners care for dogs and cats at home."
+ },
+ {
+  "slug": "pet-food",
+  "name": "Pet Food",
+  "desc": "Guides to pet food for dogs, cats and birds, from choosing complete foods and reading labels to homemade recipes and feeding routines. Compare options by life stage, ingredients and your pet's everyday needs."
+ },
+ {
+  "slug": "pet-safety",
+  "name": "Pet Safety",
+  "desc": "Tips to keep pets safe at home, outdoors and while traveling, from secure carriers and home hazards to seasonal and everyday precautions. Practical guidance to help owners prevent accidents and plan ahead."
+ }
+]

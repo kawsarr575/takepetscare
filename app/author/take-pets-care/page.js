@@ -1,5 +1,7 @@
 import Link from 'next/link';
-import {posts,visibleCategories,SITE} from '@/lib/posts';
+import {publicPosts,visibleCategoriesFor,SITE} from '@/lib/posts';
+
+export const revalidate=60;
 import {Breadcrumbs,Card} from '@/components/ui';
 
 const AUTHOR_URL=`${SITE}/author/take-pets-care`;
@@ -42,7 +44,8 @@ const breadcrumbLd={
 
 export default function AuthorPage(){
   // Every guide is published by Take Pets Care.
-  const authored=posts;
+  const authored=publicPosts();
+  const visibleCategories=visibleCategoriesFor();
   return (
     <section className="author-wrap wrap">
       <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(orgLd)}}/>

@@ -2,10 +2,11 @@ import './globals.css';
 import {Fraunces,Plus_Jakarta_Sans} from 'next/font/google';
 import {Header,Footer} from '@/components/header-footer';
 import {Chrome} from '@/components/chrome';
-import {SITE} from '@/lib/posts';
+import {SITE} from '@/lib/site';
 import Analytics from '@/components/analytics';
 import AdSense from '@/components/adsense';
 import {getBranding} from '@/lib/branding';
+export const revalidate=60;
 const heading=Fraunces({subsets:['latin'],variable:'--font-heading',display:'swap'});
 const body=Plus_Jakarta_Sans({subsets:['latin'],weight:['400','500','600','700','800'],variable:'--font-body',display:'swap'});
 const metadata={

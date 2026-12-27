@@ -189,7 +189,17 @@ export function SetupForm(){
 
 /* ---------- dashboard ---------- */
 const blank={title:'',slug:'',category:'health-and-wellness',excerpt:'',content:'',
-  featured:'',alt:'',seoTitle:'',seoDescription:'',status:'draft',scheduledAt:''};
+  featured:'',alt:'',seoTitle:'',seoDescription:'',status:'draft',scheduledAt:'',publishAt:'',
+  primaryKeyword:'',secondaryKeywords:'',searchIntent:'',researchNotes:''};
+/* Secondary keywords are stored as an array; the editor edits them as
+   one comma-separated field. */
+const editForm=p=>({...blank,...p,originalSlug:p.slug,
+  publishAt:p.publishAt||p.scheduledAt||'',scheduledAt:p.publishAt||p.scheduledAt||'',
+  secondaryKeywords:Array.isArray(p.secondaryKeywords)
+    ?p.secondaryKeywords.join(', '):(p.secondaryKeywords||'')});
+const isFutureScheduled=p=>p.status==='scheduled'&&
+  (p.publishAt||p.scheduledAt)&&new Date(p.publishAt||p.scheduledAt)>new Date();
+const displayStatus=p=>p.status==='scheduled'&&!isFutureScheduled(p)?'published':p.status;
 const NAV=[
   ['dashboard','Dashboard','grid'],
   ['posts','Posts','post'],
@@ -221,8 +231,13 @@ export function AdminApp({email}){
   const go=t=>{setTab(t);setForm(null);setSideOpen(false);};
   const savePost=async e=>{e.preventDefault();setMsg('');
     try{
-      if(form.originalSlug) await api('/api/admin/posts',{method:'PUT',body:JSON.stringify(form)});
-      else await api('/api/admin/posts',{method:'POST',body:JSON.stringify(form)});
+      const payload={...form,
+        publishAt:form.status==='scheduled'?(form.publishAt||form.scheduledAt||''):'',
+        scheduledAt:form.status==='scheduled'?(form.publishAt||form.scheduledAt||''):'',
+        secondaryKeywords:String(form.secondaryKeywords||'').split(',')
+          .map(k=>k.trim()).filter(Boolean)};
+      if(form.originalSlug) await api('/api/admin/posts',{method:'PUT',body:JSON.stringify(payload)});
+      else await api('/api/admin/posts',{method:'POST',body:JSON.stringify(payload)});
       setForm(null);setMsg('Post saved.');await load();
     }catch(err){setMsg(err.message);}};
   const delPost=async slug=>{if(!confirm('Delete this post permanently?'))return;
@@ -276,13 +291,13 @@ export function AdminApp({email}){
   const delAff=async slug=>{if(!confirm('Delete affiliate link?'))return;await api(`/api/admin/affiliates?slug=${slug}`,{method:'DELETE'});await load();};
   const stats=useMemo(()=>({
     total:posts.length,
-    published:posts.filter(p=>p.status==='published').length,
+    published:posts.filter(p=>displayStatus(p)==='published').length,
     draft:posts.filter(p=>p.status==='draft').length,
-    scheduled:posts.filter(p=>p.status==='scheduled').length,
+    scheduled:posts.filter(p=>isFutureScheduled(p)).length,
     comments:comments.length,cats:cats.length,
   }),[posts,comments,cats]);
   const filtered=useMemo(()=>posts.filter(p=>
-    (statusFilter==='all'||p.status===statusFilter)&&
+    (statusFilter==='all'||displayStatus(p)===statusFilter||(statusFilter==='scheduled'&&isFutureScheduled(p)))&&
     (!query||`${p.title} ${p.slug} ${p.category}`.toLowerCase().includes(query.toLowerCase()))
   ),[posts,query,statusFilter]);
   const catCounts=cats.map(c=>({...c,n:posts.filter(p=>p.category===c.slug).length}))
@@ -298,12 +313,13 @@ export function AdminApp({email}){
       <div className="postCellText"><strong>{p.title}</strong><small>/{p.slug}</small></div>
     </div></td>
     <td><span className="catPill">{catName(p.category)}</span></td>
-    <td><span className={`adminBadge ${p.status}`}><span className="dot"/>{p.status}</span>
-      {p.status==='scheduled'&&p.scheduledAt&&<small className="schedAt">{p.scheduledAt.replace('T',' ')}</small>}</td>
+    <td><span className={`adminBadge ${displayStatus(p)}`}><span className="dot"/>{displayStatus(p)}</span>
+      {isFutureScheduled(p)&&<small className="schedAt">Publishes {new Date(p.publishAt||p.scheduledAt).toLocaleString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})} ET</small>}
+      {p.primaryKeyword&&<small className="schedAt">Keyword: {p.primaryKeyword}</small>}</td>
     <td className="nowrap">{p.date}</td>
     <td><div className="rowActions">
       <a className="iconAction" href={`/${p.slug}`} target="_blank" rel="noreferrer" title="View post"><Icon n="eye" s={17}/></a>
-      <button className="iconAction" title="Edit" onClick={()=>{setTab('posts');setForm({...p,originalSlug:p.slug});}}><Icon n="edit" s={17}/></button>
+      <button className="iconAction" title="Edit" onClick={()=>{setTab('posts');setForm(editForm(p));}}><Icon n="edit" s={17}/></button>
       <button className="iconAction danger" title="Delete" onClick={()=>delPost(p.slug)}><Icon n="trash" s={17}/></button>
     </div></td></tr>;
 
@@ -422,6 +438,16 @@ export function AdminApp({email}){
                 <small className="adminMuted">{(form.seoTitle||'').length} characters</small></label>
               <label>SEO description<textarea rows={2} value={form.seoDescription} onChange={e=>set('seoDescription',e.target.value)}/>
                 <small className="adminMuted">{(form.seoDescription||'').length} characters</small></label>
+              <h3 className="formSub">Keywords &amp; research (internal only)</h3>
+              <label>Primary keyword<input value={form.primaryKeyword||''} placeholder="e.g. how often should you change cat litter"
+                onChange={e=>set('primaryKeyword',e.target.value)}/></label>
+              <label>Secondary keywords<input value={form.secondaryKeywords||''} placeholder="Comma separated, e.g. scoop litter box daily, cat litter schedule"
+                onChange={e=>set('secondaryKeywords',e.target.value)}/></label>
+              <label>Search intent<input value={form.searchIntent||''} placeholder="e.g. Informational — owner wants a simple schedule"
+                onChange={e=>set('searchIntent',e.target.value)}/></label>
+              <label>Research notes<textarea rows={4} value={form.researchNotes||''}
+                placeholder="What you researched before writing: sources checked, seasonality, competition notes. Never shown on the website."
+                onChange={e=>set('researchNotes',e.target.value)}/></label>
             </div>
             <aside className="formSide">
               <div className="sidePanel">
@@ -430,7 +456,9 @@ export function AdminApp({email}){
                   <option value="draft">Draft</option><option value="published">Published</option>
                   <option value="scheduled">Scheduled</option></select></label>
                 {form.status==='scheduled'&&<label>Publish at
-                  <input type="datetime-local" value={form.scheduledAt} onChange={e=>set('scheduledAt',e.target.value)}/></label>}
+                  <input type="datetime-local" value={String(form.publishAt||form.scheduledAt||'').slice(0,16)}
+                    onChange={e=>{set('publishAt',e.target.value);set('scheduledAt',e.target.value);}}/>
+                  <small className="adminMuted">Post stays hidden everywhere until this time, then appears automatically.</small></label>}
                 <label>Category<select value={form.category} onChange={e=>set('category',e.target.value)}>
                   {cats.map(c=><option key={c.slug} value={c.slug}>{c.name}</option>)}</select></label>
                 <div className="adminRowBtns">
