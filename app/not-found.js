@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import HeaderSearch from '@/components/search';
-import {posts,categories,catName} from '@/lib/posts';
+import {posts,visibleCategories,catName} from '@/lib/posts';
 
 export const metadata={
   title:'Page Not Found',
@@ -48,7 +48,7 @@ export default function NotFound(){
       <div className="nf-cats">
         <span className="nf-catsLabel">Or explore a category:</span>
         <div className="nf-chips">
-          {categories.map(c=><Link key={c.slug} href={`/category/${c.slug}`}>{c.name}</Link>)}
+          {visibleCategories.map(c=><Link key={c.slug} href={`/category/${c.slug}`}>{c.name}</Link>)}
         </div>
       </div>
 

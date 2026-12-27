@@ -1,9 +1,9 @@
-import {posts,categories,totalPagesFor} from '@/lib/posts';
+import {posts,categories,visibleCategories,categoryHasPosts,totalPagesFor} from '@/lib/posts';
 import Archive from '@/components/archive';
 import {notFound} from 'next/navigation';
 
 export function generateStaticParams(){
-  return categories.flatMap(c=>{
+  return visibleCategories.flatMap(c=>{
     const total=totalPagesFor(posts.filter(p=>p.cat===c.slug));
     return Array.from({length:Math.max(0,total-1)},(_,i)=>({slug:c.slug,page:String(i+2)}));
   });
@@ -12,13 +12,13 @@ export function generateStaticParams(){
 export async function generateMetadata({params}){
   const {slug,page}=await params;
   const c=categories.find(x=>x.slug===slug);
-  return c?{title:`${c.name} — Page ${page} — Take Pets Care`,description:c.desc}:{};
+  return c&&categoryHasPosts(slug)?{title:`${c.name} — Page ${page} — Take Pets Care`,description:c.desc}:{};
 }
 
 export default async function CatPage({params}){
   const {slug,page}=await params;
   const c=categories.find(x=>x.slug===slug);
-  if(!c) notFound();
+  if(!c||!categoryHasPosts(slug)) notFound();
   const list=posts.filter(p=>p.cat===slug);
   const n=Number(page);
   if(!Number.isInteger(n)||n<2||n>totalPagesFor(list)) notFound();

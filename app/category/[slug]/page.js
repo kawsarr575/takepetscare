@@ -1,19 +1,19 @@
-import {posts,categories} from '@/lib/posts';
+import {posts,categories,visibleCategories,categoryHasPosts} from '@/lib/posts';
 import Archive from '@/components/archive';
 import {notFound} from 'next/navigation';
 
-export function generateStaticParams(){return categories.map(c=>({slug:c.slug}))}
+export function generateStaticParams(){return visibleCategories.map(c=>({slug:c.slug}))}
 
 export async function generateMetadata({params}){
   const {slug}=await params;
   const c=categories.find(x=>x.slug===slug);
-  return c?{title:`${c.name} — Take Pets Care`,description:c.desc}:{};
+  return c&&categoryHasPosts(slug)?{title:`${c.name} — Take Pets Care`,description:c.desc}:{};
 }
 
 export default async function Cat({params}){
   const {slug}=await params;
   const c=categories.find(x=>x.slug===slug);
-  if(!c) notFound();
+  if(!c||!categoryHasPosts(slug)) notFound();
   const list=posts.filter(p=>p.cat===slug);
   return <Archive
     crumbs={[{label:'Home',href:'/'},{label:'Blog',href:'/blog'},{label:c.name}]}

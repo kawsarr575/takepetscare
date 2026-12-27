@@ -45,7 +45,7 @@ export default async function Post({params}){
   if(!p) notFound();
   const sp=await storedPost(slug);
   if(!isLive(sp)) notFound();
-  const contentHtml=sp?.content?contentToHtml(sp.content):'';
+  const contentHtml=contentToHtml(sp?.content||p.content||'');
   const headings=htmlHeadings(contentHtml);
   const rich=headings.length>0; // editor content with H2s drives body + TOC
   const tocItems=rich?headings:toc;
@@ -116,9 +116,9 @@ export default async function Post({params}){
          author:{'@type':'Person',name:'Kawsar Ahmed'},
          publisher:{'@type':'Organization',name:'Take Pets Care',logo:{'@type':'ImageObject',url:SITE+'/logo.svg'}},
          mainEntityOfPage:{'@type':'WebPage','@id':`${SITE}/${p.slug}`}},
-        {'@context':'https://schema.org','@type':'FAQPage',mainEntity:[
+        ...(rich?[]:[{'@context':'https://schema.org','@type':'FAQPage',mainEntity:[
           {'@type':'Question',name:'How soon will I see a difference?',acceptedAnswer:{'@type':'Answer',text:'Most cats settle into a new routine within one to two weeks if you keep the timing consistent.'}},
-          {'@type':'Question',name:'Does this work in a studio apartment?',acceptedAnswer:{'@type':'Answer',text:'Yes — the routine is designed for small spaces. Placement and consistency matter more than square footage.'}}]},
+          {'@type':'Question',name:'Does this work in a studio apartment?',acceptedAnswer:{'@type':'Answer',text:'Yes — the routine is designed for small spaces. Placement and consistency matter more than square footage.'}}]}]),
         {'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[
           {'@type':'ListItem',position:1,name:'Home',item:SITE},
           {'@type':'ListItem',position:2,name:'Blog',item:SITE+'/blog'},

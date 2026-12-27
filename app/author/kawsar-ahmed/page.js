@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import {posts,categories,SITE} from '@/lib/posts';
+import {posts,visibleCategories,SITE} from '@/lib/posts';
 import {Breadcrumbs,Card} from '@/components/ui';
 
 const AUTHOR_URL=`${SITE}/author/kawsar-ahmed`;
@@ -66,10 +66,10 @@ export default function AuthorPage(){
           </p>
           <div className="author-stats">
             <span><strong>{authored.length}</strong> {authored.length===1?'guide':'guides'} edited</span>
-            <span><strong>{categories.length}</strong> topics covered</span>
+            <span><strong>{visibleCategories.length}</strong> topics covered</span>
           </div>
           <div className="author-topics">
-            {categories.map(c=><Link key={c.slug} href={`/category/${c.slug}`}>{c.name}</Link>)}
+            {visibleCategories.map(c=><Link key={c.slug} href={`/category/${c.slug}`}>{c.name}</Link>)}
           </div>
         </div>
       </header>
