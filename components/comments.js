@@ -25,7 +25,7 @@ export default function Comments({slug}){
       const d=await r.json();
       if(!r.ok){ setStatus(d.error||'Something went wrong.'); }
       else{
-        setComments(c=>[...c,d.comment]); setText(''); setStatus('Thanks! Your comment is live.');
+        setText(''); setStatus('Thanks! Your comment was received and will appear after moderation.');
         started.current=Date.now();
       }
     }catch{ setStatus('Could not post right now. Please try again.'); }

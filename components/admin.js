@@ -130,9 +130,9 @@ export function ResetForm(){
   if(!token) return <AuthShell title="Reset password">
     <p className="adminError">No reset token in this link.</p>
     <p className="authLinks"><Link href="/admin/forgot">Ask for a new reset link</Link></p></AuthShell>;
-  return <AuthShell title="Set a new password" sub="Choose a strong password, at least 8 characters.">
+  return <AuthShell title="Set a new password" sub="Choose a strong password, at least 12 characters.">
     <form className="authForm" onSubmit={submit}>
-      <label>New password<input type="password" required minLength={8} value={password} onChange={e=>setPassword(e.target.value)} autoComplete="new-password"/></label>
+      <label>New password<input type="password" required minLength={12} value={password} onChange={e=>setPassword(e.target.value)} autoComplete="new-password"/></label>
       <label>Confirm password<input type="password" required value={confirm} onChange={e=>setConfirm(e.target.value)} autoComplete="new-password"/></label>
       {error&&<p className="adminError" role="alert">{error}</p>}
       {done&&<p className="adminOk">Password changed. Taking you to login…</p>}
@@ -201,6 +201,9 @@ export function AdminApp({email}){
       await load();}catch(err){setMsg(err.message);}};
   const delComment=async c=>{if(!confirm('Delete this comment?'))return;
     try{await api(`/api/admin/comments?slug=${encodeURIComponent(c.slug)}&index=${c.index}`,{method:'DELETE'});
+      await load();}catch(err){setMsg(err.message);}};
+  const approveComment=async c=>{
+    try{await api('/api/admin/comments',{method:'PATCH',body:JSON.stringify({slug:c.slug,index:c.index,status:c.status==='approved'?'pending':'approved'})});
       await load();}catch(err){setMsg(err.message);}};
   const logout=async()=>{await api('/api/admin/logout',{method:'POST'});
     router.push('/admin/login');router.refresh();};
@@ -425,8 +428,9 @@ export function AdminApp({email}){
                 <strong>{c.name}</strong></div></td>
               <td className="commentText">{c.text}</td>
               <td><a href={`/${c.slug}`} target="_blank" rel="noreferrer">/{c.slug}</a></td>
-              <td className="nowrap">{String(c.date||'').slice(0,10)}</td>
+              <td className="nowrap">{String(c.date||'').slice(0,10)}<br/><small>{c.status==='approved'?'Approved':'Pending'}</small></td>
               <td><div className="rowActions">
+                <button className="adminBtn ghost" onClick={()=>approveComment(c)}>{c.status==='approved'?'Unapprove':'Approve'}</button>
                 <button className="iconAction danger" title="Delete comment" onClick={()=>delComment(c)}><Icon n="trash" s={17}/></button>
               </div></td></tr>)}</tbody></table></div>}
         </section>}
