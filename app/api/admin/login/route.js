@@ -14,7 +14,7 @@ export async function POST(req){
   }
   const res=Response.json({ok:true});
   res.headers.append('Set-Cookie',
-    `${COOKIE}=${makeSession()}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${7*24*3600}`+
+    `${COOKIE}=${await makeSession()}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${7*24*3600}`+
     (process.env.NODE_ENV==='production'?'; Secure':''));
   return res;
 }

@@ -1,4 +1,4 @@
-import {createResetToken,ADMIN_EMAIL} from '@/lib/auth';
+import {createResetToken,adminConfig} from '@/lib/auth';
 import {SITE} from '@/lib/posts';
 import {clientIp,rateHit,tooMany,bodyTooLarge} from '@/lib/security';
 
@@ -26,7 +26,7 @@ export async function POST(req){
       });
       await transport.sendMail({
         from:process.env.SMTP_FROM||process.env.SMTP_USER||'no-reply@takepetscare.com',
-        to:ADMIN_EMAIL,
+        to:(await adminConfig()).email,
         subject:'Take Pets Care — reset your dashboard password',
         text:`Reset your password (link valid for 1 hour):\n${link}\n\nIf you did not ask for this, ignore this email.`,
       });

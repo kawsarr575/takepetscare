@@ -141,6 +141,52 @@ export function ResetForm(){
   </AuthShell>;
 }
 
+export function SetupNotice({title,sub,children}){
+  return <AuthShell title={title} sub={sub}>{children}</AuthShell>;
+}
+
+/* One-time admin setup: the owner picks their own email + password.
+   The token comes from the setup link (?token=...) and is sent to the
+   API, which only accepts it while no admin exists yet. */
+export function SetupForm(){
+  const params=useSearchParams();
+  const token=params.get('token')||'';
+  const [email,setEmail]=useState('');
+  const [password,setPassword]=useState('');const [confirm,setConfirm]=useState('');
+  const [error,setError]=useState('');const [busy,setBusy]=useState(false);
+  const [done,setDone]=useState(false);const [show,setShow]=useState(false);
+  const submit=async e=>{e.preventDefault();setError('');
+    if(password!==confirm){setError('Passwords do not match.');return;}
+    setBusy(true);
+    try{await api('/api/admin/setup',{method:'POST',body:JSON.stringify({email,password,token})});
+      setDone(true);}
+    catch(err){setError(err.message);}setBusy(false);};
+  if(done) return <AuthShell title="Admin account created"
+    sub="Your admin account is ready. Keep your password somewhere safe — you will need it to sign in.">
+    <p className="adminOk">Setup complete. This setup link no longer works.</p>
+    <p className="authLinks"><Link href="/admin/login">Go to dashboard login</Link></p>
+  </AuthShell>;
+  if(!token) return <AuthShell title="Set up admin account">
+    <p className="adminError">This setup link is missing its token. Open the full link you were given.</p>
+    <p className="authLinks"><Link href="/">Back to website</Link></p></AuthShell>;
+  return <AuthShell title="Set up admin account"
+    sub="Choose the email and password you will use to sign in to the dashboard. This page works only once.">
+    <form className="authForm" onSubmit={submit}>
+      <label>Email address
+        <input type="email" required value={email} onChange={e=>setEmail(e.target.value)} autoComplete="username" placeholder="you@example.com"/></label>
+      <label>Password (at least 12 characters)
+        <span className="pwWrap">
+          <input type={show?'text':'password'} required minLength={12} value={password} onChange={e=>setPassword(e.target.value)} autoComplete="new-password" placeholder="Choose a strong password"/>
+          <button type="button" className="pwToggle" onClick={()=>setShow(!show)}>{show?'Hide':'Show'}</button>
+        </span></label>
+      <label>Confirm password
+        <input type={show?'text':'password'} required value={confirm} onChange={e=>setConfirm(e.target.value)} autoComplete="new-password" placeholder="Type it again"/></label>
+      {error&&<p className="adminError" role="alert">{error}</p>}
+      <button className="adminBtn wide" disabled={busy}>{busy?'Creating account…':'Create admin account'}</button>
+    </form>
+  </AuthShell>;
+}
+
 /* ---------- dashboard ---------- */
 const blank={title:'',slug:'',category:'health-and-wellness',excerpt:'',content:'',
   featured:'',alt:'',seoTitle:'',seoDescription:'',status:'draft',scheduledAt:''};
