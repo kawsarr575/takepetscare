@@ -71,7 +71,7 @@ export function Header(){
 export function Footer(){
   return (
     <footer className="footer"><div className="wrap foot">
-      <div><Logo/><p>Simple, vet-informed indoor cat care for apartment owners in the US, UK and Canada.</p></div>
+      <div><Logo/><p>Simple, vet-informed indoor cat care for apartment owners in the US, UK, Canada and Australia.</p></div>
       <div><h4>Explore</h4><Link href="/blog">Pet Care Tips</Link>{categories.map(c=><Link key={c.slug} href={`/category/${c.slug}`}>{c.name}</Link>)}</div>
       <div><h4>Company</h4><Link href="/about-us">About Us</Link><Link href="/contact">Contact Us</Link><Link href="/privacy-policy">Privacy Policy</Link><Link href="/terms-conditions">Terms &amp; Conditions</Link></div>
     </div><div className="wrap copy">&copy; 2026 Take Pets Care. Educational content only &mdash; not a substitute for veterinary care.</div></footer>

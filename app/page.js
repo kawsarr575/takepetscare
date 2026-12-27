@@ -10,13 +10,13 @@ export default function Home(){
   return <>
     <section className="hero"><div className="wrap"><Breadcrumbs items={[{label:'Home'}]}/><div className="eyebrow">Indoor cat care, made simple</div>
       <h1>Happy, healthy indoor cats — even in a small apartment</h1>
-      <p className="lead">Practical, vet-informed guides for cat owners in the US, UK and Canada. No fluff, no guesswork — just what works in real homes.</p>
+      <p className="lead">Practical, vet-informed guides for cat owners in the US, UK, Canada and Australia. No fluff, no guesswork — just what works in real homes.</p>
       <Link className="btn" href="/blog">Read Latest Tips →</Link><Link className="btn alt" href="/category/pet-food">Cat Nutrition Guides</Link>
       <div className="ticks"><span>✓ Vet-informed sources</span><span>✓ Apartment-friendly</span><span>✓ Updated weekly</span></div>
       <div className="chips">{categories.map(c=><Link key={c.slug} href={`/category/${c.slug}`}>{c.name}</Link>)}</div>
     </div></section>
 
-    <section className="wrap">
+    {featured ? <section className="wrap">
       <h2>Featured Guide</h2>
       <article className="featured">
         <Link href={`/${featured.slug}`} className="featuredThumb">
@@ -30,9 +30,9 @@ export default function Home(){
           <Link className="btn" href={`/${featured.slug}`}>Read the Guide →</Link>
         </div>
       </article>
-    </section>
+    </section> : <section className="wrap"><h2>Guides coming soon</h2><p className="lead">We are preparing practical indoor cat care guides for owners in the US, UK, Canada and Australia. Check back soon.</p></section>}
 
-    <section className="wrap"><h2>Latest Articles</h2><div className="grid">{latest.map(p=><Card key={p.slug} p={p}/>)}</div></section>
+    {latest.length>0 && <section className="wrap"><h2>Latest Articles</h2><div className="grid">{latest.map(p=><Card key={p.slug} p={p}/>)}</div></section>}
 
     {categories.map(c=>{
       const list=posts.filter(p=>p.cat===c.slug).slice(0,3);

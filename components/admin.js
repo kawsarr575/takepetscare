@@ -489,7 +489,7 @@ export function AdminApp({email}){
               <div><dt>Site name</dt><dd>Take Pets Care</dd></div>
               <div><dt>Tagline</dt><dd>Indoor cat care, made simple</dd></div>
               <div><dt>Domain</dt><dd>takepetscare.com</dd></div>
-              <div><dt>Audience</dt><dd>Indoor cat owners — US, UK &amp; Canada</dd></div>
+              <div><dt>Audience</dt><dd>Indoor cat owners — US, UK, Canada &amp; Australia</dd></div>
             </dl>
             <a className="adminBtn ghost" href="/" target="_blank" rel="noreferrer"><Icon n="external" s={16}/> Open website</a>
           </section>

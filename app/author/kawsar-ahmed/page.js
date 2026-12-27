@@ -3,7 +3,7 @@ import {posts,categories,SITE} from '@/lib/posts';
 import {Breadcrumbs,Card} from '@/components/ui';
 
 const AUTHOR_URL=`${SITE}/author/kawsar-ahmed`;
-const description='Kawsar Ahmed is the editor of Take Pets Care, researching and editing practical, vet-informed indoor cat care guides for apartment owners in the US, UK and Canada.';
+const description='Kawsar Ahmed is the editor of Take Pets Care, researching and editing practical, vet-informed indoor cat care guides for apartment owners in the US, UK, Canada and Australia.';
 
 export const metadata={
   title:'Kawsar Ahmed, Editor',
@@ -58,8 +58,8 @@ export default function AuthorPage(){
           <h1 className="author-name">Kawsar Ahmed</h1>
           <p className="author-role">Editor, Take Pets Care</p>
           <p className="author-bio">
-            Kawsar Ahmed edits Take Pets Care, helping indoor cat owners in the US, UK
-            and Canada care for their cats in apartments and small homes. Every guide is
+            Kawsar Ahmed edits Take Pets Care, helping indoor cat owners in the US, UK, Canada
+            and Australia care for their cats in apartments and small homes. Every guide is
             researched from trusted sources — Cornell Feline Health Center, ASPCA,
             iCatCare and RSPCA — and written in plain English, with clear signs for
             when it is time to call the vet.
