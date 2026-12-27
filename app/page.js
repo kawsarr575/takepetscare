@@ -4,6 +4,7 @@ import {publicPosts,visibleCategoriesFor,categoryHasPosts,catName} from '@/lib/p
 
 export const revalidate=60;
 import {Card} from '@/components/ui';
+import {slimPost} from '@/lib/site';
 import Newsletter from '@/components/newsletter';
 
 export default function Home(){
@@ -24,7 +25,7 @@ export default function Home(){
       <h2>Featured Guide</h2>
       <article className="featured">
         <Link href={`/${featured.slug}`} className="featuredThumb">
-          <PostImage post={featured} fill priority sizes="(max-width:900px) 100vw, 640px"/>
+          <PostImage slug={featured.slug} title={featured.title} fill priority sizes="(max-width:900px) 100vw, 640px"/>
         </Link>
         <div className="featuredBody">
           <Link className="chip" href={`/category/${featured.cat}`}>{catName(featured.cat)}</Link>
@@ -36,7 +37,7 @@ export default function Home(){
       </article>
     </section> : <section className="wrap"><h2>Guides coming soon</h2><p className="lead">We are preparing practical indoor cat care guides for owners in the US, UK, Canada and Australia. Check back soon.</p></section>}
 
-    {latest.length>0 && <section className="wrap"><h2>Latest Articles</h2><div className="grid">{latest.map(p=><Card key={p.slug} p={p}/>)}</div></section>}
+    {latest.length>0 && <section className="wrap"><h2>Latest Articles</h2><div className="grid">{latest.map(p=><Card key={p.slug} p={slimPost(p)}/>)}</div></section>}
 
     {visibleCategories.map(c=>{
       const list=posts.filter(p=>p.cat===c.slug).slice(0,3);
@@ -44,7 +45,7 @@ export default function Home(){
         <div className="catHead"><div><h2>{c.name}</h2><p>{c.desc}</p></div>
           <Link className="read" href={`/category/${c.slug}`}>View all {c.name} →</Link></div>
         {list.length
-          ? <div className="grid">{list.map(p=><Card key={p.slug} p={p}/>)}</div>
+          ? <div className="grid">{list.map(p=><Card key={p.slug} p={slimPost(p)}/>)}</div>
           : <p className="catEmpty">Guides for {c.name} are coming soon.</p>}
       </section>;
     })}

@@ -10,6 +10,7 @@ import {getPosts} from '@/lib/store';
 import {contentToHtml,htmlHeadings,faqAccordion,extractFaq} from '@/lib/sanitize';
 import AdSense from '@/components/adsense';
 import FaqEnhance from '@/components/faq-enhance';
+import {slimPost} from '@/lib/site';
 
 // Admin edits (rich-text content) must show without a rebuild.
 export const dynamic='force-dynamic';
@@ -56,11 +57,13 @@ export default async function Post({params}){
   const rich=headings.length>0; // editor content with H2s drives body + TOC
   const tocItems=rich?headings:toc;
   const pub=publicPosts();
-  const related=[...pub.filter(x=>x.slug!==p.slug&&x.cat===p.cat),...pub.filter(x=>x.slug!==p.slug&&x.cat!==p.cat)];
+  /* Slim card props only: full post objects would serialize content and
+     internal keyword/research fields into the client slider payload. */
+  const related=[...pub.filter(x=>x.slug!==p.slug&&x.cat===p.cat),...pub.filter(x=>x.slug!==p.slug&&x.cat!==p.cat)].map(slimPost);
   return (
     <article className="article wrap">
       <Breadcrumbs items={[{label:'Home',href:'/'},{label:'Blog',href:'/blog'},{label:p.title}]}/>
-      <div className="heroThumb"><PostImage post={p} fill priority sizes="(max-width:1200px) 100vw, 1200px"/></div>
+      <div className="heroThumb"><PostImage slug={p.slug} title={p.title} fill priority sizes="(max-width:1200px) 100vw, 1200px"/></div>
       <ShareButtons title={p.title} slug={p.slug}/>
       <h1>{p.title}</h1>
       <div className="meta authorLine">

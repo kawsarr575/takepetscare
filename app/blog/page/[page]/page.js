@@ -2,6 +2,7 @@ import {publicPosts,totalPagesFor} from '@/lib/posts';
 
 export const revalidate=60;
 import Archive from '@/components/archive';
+import {slimPost} from '@/lib/site';
 import {notFound} from 'next/navigation';
 
 export function generateStaticParams(){
@@ -17,7 +18,7 @@ export async function generateMetadata({params}){
 export default async function BlogPage({params}){
   const {page}=await params;
   const n=Number(page);
-  const posts=publicPosts();
+  const posts=publicPosts().map(slimPost);
   if(!Number.isInteger(n)||n<2||n>totalPagesFor(posts)) notFound();
   return <Archive
     crumbs={[{label:'Home',href:'/'},{label:'Blog',href:'/blog'},{label:`Page ${n}`}]}

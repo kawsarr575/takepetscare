@@ -3,6 +3,7 @@ import {publicPosts,visibleCategoriesFor,SITE} from '@/lib/posts';
 
 export const revalidate=60;
 import {Breadcrumbs,Card} from '@/components/ui';
+import {slimPost} from '@/lib/site';
 
 const AUTHOR_URL=`${SITE}/author/take-pets-care`;
 const description='Take Pets Care publishes practical, vet-informed indoor cat care guides for apartment owners in the US, UK, Canada and Australia.';
@@ -77,7 +78,7 @@ export default function AuthorPage(){
 
       <h2 className="author-postsTitle">Guides by Take Pets Care</h2>
       {authored.length
-        ? <div className="grid author-grid">{authored.map(p=><Card key={p.slug} p={p}/>)}</div>
+        ? <div className="grid author-grid">{authored.map(p=><Card key={p.slug} p={slimPost(p)}/>)}</div>
         : <p className="author-empty">No guides published yet — check back soon, or <Link href="/blog">browse the blog</Link>.</p>}
     </section>
   );
