@@ -9,6 +9,7 @@ import {notFound} from 'next/navigation';
 import {getPosts} from '@/lib/store';
 import {contentToHtml,htmlHeadings,faqAccordion,extractFaq} from '@/lib/sanitize';
 import AdSense from '@/components/adsense';
+import FaqEnhance from '@/components/faq-enhance';
 
 // Admin edits (rich-text content) must show without a rebuild.
 export const dynamic='force-dynamic';
@@ -144,6 +145,6 @@ export default async function Post({params}){
         <h2>Related guides</h2>
         <RelatedSlider posts={related}/>
       </section>
-    </article>
+    <FaqEnhance/></article>
   );
 }
