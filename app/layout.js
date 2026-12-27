@@ -1,13 +1,14 @@
 import './globals.css';
 import {Fraunces,Plus_Jakarta_Sans} from 'next/font/google';
-import {Header,Footer} from '@/components/ui';
+import {Header,Footer} from '@/components/header-footer';
 import {Chrome} from '@/components/chrome';
 import {SITE} from '@/lib/posts';
 import Analytics from '@/components/analytics';
 import AdSense from '@/components/adsense';
+import {getBranding} from '@/lib/branding';
 const heading=Fraunces({subsets:['latin'],variable:'--font-heading',display:'swap'});
 const body=Plus_Jakarta_Sans({subsets:['latin'],weight:['400','500','600','700','800'],variable:'--font-body',display:'swap'});
-export const metadata={
+const metadata={
   metadataBase:new URL(SITE),
   title:{default:'Take Pets Care — Indoor Cat Care, Made Simple',template:'%s — Take Pets Care'},
   description:'Simple, vet-informed indoor cat care for apartment owners in the US, UK, Canada and Australia.',
@@ -20,6 +21,20 @@ export const metadata={
     description:'Simple, vet-informed indoor cat care for apartment owners.',images:['/og-default.svg']},
   robots:{index:true,follow:true},
 };
+/* Favicon follows the admin Settings choice; /api/branding/favicon
+   serves the uploaded file or the built-in default, and the ?v=
+   version changes on every upload/reset (layout is revalidated then). */
+export async function generateMetadata(){
+  const branding=await getBranding().catch(()=>null);
+  return {...metadata,icons:{
+    icon:[
+      {url:branding?.favicon?.url||'/favicon.svg'},
+      {url:'/icon-192.png',sizes:'192x192',type:'image/png'},
+      {url:'/icon-512.png',sizes:'512x512',type:'image/png'},
+    ],
+    apple:[{url:'/apple-touch-icon.png',sizes:'180x180',type:'image/png'}],
+  }};
+}
 const themeScript=`try{var t=localStorage.getItem('tpc-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}`;
 const websiteLd={'@context':'https://schema.org','@type':'WebSite',name:'Take Pets Care',url:SITE,
   publisher:{'@type':'Organization',name:'Take Pets Care',logo:{'@type':'ImageObject',url:SITE+'/logo.svg'}}};

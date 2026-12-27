@@ -256,6 +256,19 @@ export function AdminApp({email}){
   const copy=async url=>{try{await navigator.clipboard.writeText(url);setCopied(url);}catch{setCopied(url);}};
 
   const saveSettings=async e=>{e.preventDefault();try{const d=await api('/api/admin/settings',{method:'PUT',body:JSON.stringify(settings)});setSettings(d.settings);setMsg('Settings saved.');}catch(err){setMsg(err.message);}};
+  const [branding,setBranding]=useState(null);
+  useEffect(()=>{if(tab==='settings')api('/api/admin/branding').then(d=>setBranding(d.branding)).catch(()=>{});},[tab]);
+  const uploadBranding=async(kind,e)=>{const file=e.target.files?.[0];e.target.value='';if(!file)return;
+    const fd=new FormData();fd.append('kind',kind);fd.append('file',file);
+    try{const res=await fetch('/api/admin/branding',{method:'POST',body:fd});
+      const d=await res.json().catch(()=>({}));
+      if(!res.ok)throw new Error(d.error||'Upload failed.');
+      setBranding(d.branding);setMsg(`${kind==='logo'?'Logo':'Favicon'} updated. It is live on the website now.`);}
+    catch(err){setMsg(err.message);}};
+  const resetBranding=async kind=>{
+    try{const d=await api(`/api/admin/branding?kind=${kind}`,{method:'DELETE'});
+      setBranding(d.branding);setMsg(`${kind==='logo'?'Logo':'Favicon'} reset to the default.`);}
+    catch(err){setMsg(err.message);}};
   const setN=(k,v)=>setSettings(s=>({...s,newsletter:{...s.newsletter,[k]:v}}));
   const setA=(k,v)=>setSettings(s=>({...s,adsense:{...s.adsense,[k]:v}}));
   const delSub=async email=>{if(!confirm('Remove subscriber?'))return;await api(`/api/admin/subscribers?email=${encodeURIComponent(email)}`,{method:'DELETE'});await load();};
@@ -533,6 +546,24 @@ export function AdminApp({email}){
         </div>}
 
         {tab==='settings'&&!loading&&settings&&<div className="dashGrid">
+          <section className="panel">
+            <div className="panelHead"><h2>Logo &amp; favicon</h2></div>
+            {[['logo','Logo','Shown in the website header and footer. PNG, JPG, WebP or SVG, up to 2 MB.','image/png,image/jpeg,image/webp,image/svg+xml'],
+              ['favicon','Favicon','The small icon in the browser tab. PNG, ICO or SVG (square works best), up to 512 KB.','image/png,image/x-icon,image/vnd.microsoft.icon,image/svg+xml']]
+            .map(([kind,label,hint,accept])=><div key={kind} className="brandingRow">
+              <img className="brandingPreview" src={branding?.[kind]?.url||(kind==='logo'?'/logo.svg':'/favicon.svg')} alt={`Current ${label.toLowerCase()}`}/>
+              <div className="brandingInfo">
+                <strong>{label}</strong>
+                <span className="adminMuted">{branding?.[kind]?.custom?'Custom file uploaded.':'Using the default.'} {hint}</span>
+                <div className="adminRowBtns">
+                  <label className="adminBtn ghost brandingUpload"><Icon n="upload" s={16}/> Upload {label.toLowerCase()}
+                    <input type="file" accept={accept} hidden onChange={e=>uploadBranding(kind,e)}/></label>
+                  {branding?.[kind]?.custom&&<button type="button" className="adminBtn ghost" onClick={()=>resetBranding(kind)}>Reset to default</button>}
+                </div>
+              </div>
+            </div>)}
+            <p className="adminMuted mediaNote">Changes go live on the website immediately and stay saved across updates.</p>
+          </section>
           <section className="panel">
             <div className="panelHead"><h2>Website</h2></div>
             <dl className="settingList">

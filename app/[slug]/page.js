@@ -7,7 +7,7 @@ import ShareButtons from '@/components/share';
 import RelatedSlider from '@/components/slider';
 import {notFound} from 'next/navigation';
 import {getPosts} from '@/lib/store';
-import {contentToHtml,htmlHeadings} from '@/lib/sanitize';
+import {contentToHtml,htmlHeadings,faqAccordion,extractFaq} from '@/lib/sanitize';
 import AdSense from '@/components/adsense';
 
 // Admin edits (rich-text content) must show without a rebuild.
@@ -45,7 +45,9 @@ export default async function Post({params}){
   if(!p) notFound();
   const sp=await storedPost(slug);
   if(!isLive(sp)) notFound();
-  const contentHtml=contentToHtml(sp?.content||p.content||'');
+  const rawHtml=contentToHtml(sp?.content||p.content||'');
+  const contentHtml=faqAccordion(rawHtml);
+  const faqPairs=extractFaq(rawHtml);
   const headings=htmlHeadings(contentHtml);
   const rich=headings.length>0; // editor content with H2s drives body + TOC
   const tocItems=rich?headings:toc;
@@ -99,12 +101,23 @@ export default async function Post({params}){
 
           <section id="faq">
             <h2>FAQ</h2>
-            <h3>How soon will I see a difference?</h3>
-            <p>Most cats settle into a new routine within one to two weeks if you keep the timing consistent.</p>
-            <h3>Does this work in a studio apartment?</h3>
-            <p>Yes &mdash; the routine is designed for small spaces. Placement and consistency matter more than square footage.</p>
+            <div className="faqAccordion">
+              <details className="faqItem" open>
+                <summary>How soon will I see a difference?</summary>
+                <div className="faqAnswer"><p>Most cats settle into a new routine within one to two weeks if you keep the timing consistent.</p></div>
+              </details>
+              <details className="faqItem">
+                <summary>Does this work in a studio apartment?</summary>
+                <div className="faqAnswer"><p>Yes &mdash; the routine is designed for small spaces. Placement and consistency matter more than square footage.</p></div>
+              </details>
+            </div>
           </section>
             </>}
+
+          <aside className="postDisclaimer" aria-label="Disclaimer">
+            <strong>Disclaimer</strong>
+            <p>This article is for general information only and is not veterinary or medical advice. For your pet&rsquo;s health, always consult a qualified veterinarian. Product details and travel or import rules change and vary by country and provider, so check official sources before you buy or travel.</p>
+          </aside>
 
           <AdSense placement="inArticle"/><ShareButtons title={p.title} slug={p.slug}/>
         </div>
@@ -116,9 +129,11 @@ export default async function Post({params}){
          author:{'@type':'Person',name:'Kawsar Ahmed'},
          publisher:{'@type':'Organization',name:'Take Pets Care',logo:{'@type':'ImageObject',url:SITE+'/logo.svg'}},
          mainEntityOfPage:{'@type':'WebPage','@id':`${SITE}/${p.slug}`}},
-        ...(rich?[]:[{'@context':'https://schema.org','@type':'FAQPage',mainEntity:[
-          {'@type':'Question',name:'How soon will I see a difference?',acceptedAnswer:{'@type':'Answer',text:'Most cats settle into a new routine within one to two weeks if you keep the timing consistent.'}},
-          {'@type':'Question',name:'Does this work in a studio apartment?',acceptedAnswer:{'@type':'Answer',text:'Yes — the routine is designed for small spaces. Placement and consistency matter more than square footage.'}}]}]),
+        ...((faqPairs.length||!rich)?[{'@context':'https://schema.org','@type':'FAQPage',mainEntity:
+          (faqPairs.length?faqPairs:[
+            {q:'How soon will I see a difference?',a:'Most cats settle into a new routine within one to two weeks if you keep the timing consistent.'},
+            {q:'Does this work in a studio apartment?',a:'Yes — the routine is designed for small spaces. Placement and consistency matter more than square footage.'}])
+          .map(({q,a})=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))}]:[]),
         {'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[
           {'@type':'ListItem',position:1,name:'Home',item:SITE},
           {'@type':'ListItem',position:2,name:'Blog',item:SITE+'/blog'},

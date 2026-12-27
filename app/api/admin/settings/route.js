@@ -8,5 +8,6 @@ export const PUT=req=>guard(async()=>{const b=await req.json().catch(()=>({}));c
  const n={...cur.newsletter,...(b.newsletter||{})};
  if(n.apiKey==='••••••••')n.apiKey=cur.newsletter.apiKey;
  if(n.smtpPass==='••••••••')n.smtpPass=cur.newsletter.smtpPass;
- const next={newsletter:n,adsense:{...cur.adsense,...(b.adsense||{}),placements:{...cur.adsense.placements,...(b.adsense?.placements||{})}}};
+ /* Branding is managed by /api/admin/branding; preserve it here. */
+ const next={newsletter:n,branding:cur.branding,adsense:{...cur.adsense,...(b.adsense||{}),placements:{...cur.adsense.placements,...(b.adsense?.placements||{})}}};
  await saveSettings(next);return Response.json({ok:true,settings:mask(next)});});
