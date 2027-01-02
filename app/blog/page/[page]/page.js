@@ -5,8 +5,8 @@ import Archive from '@/components/archive';
 import {slimPost} from '@/lib/site';
 import {notFound} from 'next/navigation';
 
-export function generateStaticParams(){
-  const total=totalPagesFor(publicPosts());
+export async function generateStaticParams(){
+  const total=totalPagesFor(await publicPosts());
   return Array.from({length:Math.max(0,total-1)},(_,i)=>({page:String(i+2)}));
 }
 
@@ -18,7 +18,7 @@ export async function generateMetadata({params}){
 export default async function BlogPage({params}){
   const {page}=await params;
   const n=Number(page);
-  const posts=publicPosts().map(slimPost);
+  const posts=(await publicPosts()).map(slimPost);
   if(!Number.isInteger(n)||n<2||n>totalPagesFor(posts)) notFound();
   return <Archive
     crumbs={[{label:'Home',href:'/'},{label:'Blog',href:'/blog'},{label:`Page ${n}`}]}

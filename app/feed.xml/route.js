@@ -1,7 +1,7 @@
 import {publicPosts,SITE,isoDate,catName} from '@/lib/posts';
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-export function GET(){
-  const items=publicPosts().map(p=>`    <item>
+export async function GET(){
+  const items=(await publicPosts()).map(p=>`    <item>
       <title>${esc(p.title)}</title>
       <link>${SITE}/${p.slug}</link>
       <guid isPermaLink="true">${SITE}/${p.slug}</guid>

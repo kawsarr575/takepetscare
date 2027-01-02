@@ -22,9 +22,9 @@ function CatFace(){
   );
 }
 
-export default function NotFound(){
-  const popular=publicPosts().slice(0,3);
-  const visibleCategories=visibleCategoriesFor();
+export default async function NotFound(){
+  const popular=(await publicPosts()).slice(0,3);
+  const visibleCategories=await visibleCategoriesFor();
   return (
     <section className="nf-wrap wrap">
       <div className="nf-paws" aria-hidden="true"><span>🐾</span><span>🐾</span><span>🐾</span></div>

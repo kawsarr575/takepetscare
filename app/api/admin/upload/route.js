@@ -1,7 +1,6 @@
-import {promises as fs} from 'fs';
-import path from 'path';
 import {requireAdmin} from '@/lib/auth';
 import {slugify} from '@/lib/store';
+import {dbQuery} from '@/lib/db';
 import {clientIp,rateHit,tooMany} from '@/lib/security';
 
 /* Image upload -> public/uploads/ (served at /uploads/<file>).
@@ -32,8 +31,7 @@ export async function POST(req){
   if(!magic||buf.length<12||!magic(buf))
     return Response.json({error:'File content does not match an allowed image type.'},{status:400});
   const name=`${slugify(file.name.replace(/\.[^.]+$/,''))||'image'}-${Date.now()}${ext}`;
-  const dir=path.join(process.cwd(),'public','uploads');
-  await fs.mkdir(dir,{recursive:true});
-  await fs.writeFile(path.join(dir,name),buf);
-  return Response.json({ok:true,url:`/uploads/${name}`});
+  const r=await dbQuery('INSERT INTO images (filename,mime,content,size) VALUES (?,?,?,?) ON DUPLICATE KEY UPDATE mime=VALUES(mime),content=VALUES(content),size=VALUES(size)',[name,file.type,buf,buf.length]);
+  if(r===null) return Response.json({error:'Database unavailable — image not saved.'},{status:503});
+  return Response.json({ok:true,url:`/api/image/${name}`});
 }

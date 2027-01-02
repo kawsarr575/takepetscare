@@ -7,16 +7,16 @@ import {Card} from '@/components/ui';
 import {slimPost} from '@/lib/site';
 import Newsletter from '@/components/newsletter';
 
-export default function Home(){
-  const posts=publicPosts();
-  const visibleCategories=visibleCategoriesFor();
+export default async function Home(){
+  const posts=await publicPosts();
+  const visibleCategories=await visibleCategoriesFor();
   const featured=posts[0];
   const latest=posts.slice(1,7);
   return <>
     <section className="hero"><div className="wrap"><div className="eyebrow">Indoor cat care, made simple</div>
       <h1>Happy, healthy indoor cats — even in a small apartment</h1>
       <p className="lead">Practical, vet-informed guides for cat owners in the US, UK, Canada and Australia. No fluff, no guesswork — just what works in real homes.</p>
-      <Link className="btn" href="/blog">Read Latest Tips →</Link>{categoryHasPosts('pet-food')&&<Link className="btn alt" href="/category/pet-food">Cat Nutrition Guides</Link>}
+      <Link className="btn" href="/blog">Read Latest Tips →</Link>{(await categoryHasPosts('pet-food'))&&<Link className="btn alt" href="/category/pet-food">Cat Nutrition Guides</Link>}
       <div className="ticks"><span>✓ Vet-informed sources</span><span>✓ Apartment-friendly</span><span>✓ Updated weekly</span></div>
       <div className="chips">{visibleCategories.map(c=><Link key={c.slug} href={`/category/${c.slug}`}>{c.name}</Link>)}</div>
     </div></section>

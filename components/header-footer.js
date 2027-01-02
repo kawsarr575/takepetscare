@@ -19,8 +19,8 @@ export async function Logo(){
     <span>Take Pets Care<small>INDOOR CAT CARE, MADE SIMPLE</small></span></Link>;
 }
 
-export function Header(){
-  const visibleCategories=visibleCategoriesFor();
+export async function Header(){
+  const visibleCategories=await visibleCategoriesFor();
   return (
     <header className="header"><div className="wrap nav"><Logo/>
       <nav className="mainNav">
@@ -41,8 +41,8 @@ export function Header(){
   );
 }
 
-export function Footer(){
-  const visibleCategories=visibleCategoriesFor();
+export async function Footer(){
+  const visibleCategories=await visibleCategoriesFor();
   return (
     <footer className="footer"><div className="wrap foot">
       <div><Logo/><p>Simple, vet-informed indoor cat care for apartment owners in the US, UK, Canada and Australia.</p></div>

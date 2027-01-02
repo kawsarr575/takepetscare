@@ -1,12 +1,11 @@
 import Link from 'next/link';
 import PostImage from '@/components/post-image';
-import {posts,publicPosts,isPostPublic,catName,SITE,postImage,isoDate} from '@/lib/posts';
+import {loadPosts,publicPosts,isPostPublic,catName,SITE,postImage,isoDate} from '@/lib/posts';
 import Comments from '@/components/comments';
 import {Breadcrumbs} from '@/components/ui';
 import ShareButtons from '@/components/share';
 import RelatedSlider from '@/components/slider';
 import {notFound} from 'next/navigation';
-import {getPosts} from '@/lib/store';
 import {contentToHtml,htmlHeadings,faqAccordion,extractFaq} from '@/lib/sanitize';
 import AdSense from '@/components/adsense';
 import FaqEnhance from '@/components/faq-enhance';
@@ -15,21 +14,13 @@ import {slimPost} from '@/lib/site';
 // Admin edits (rich-text content) must show without a rebuild.
 export const dynamic='force-dynamic';
 
-async function storedPost(slug){
-  try{return (await getPosts()).find(x=>x.slug===slug)||null;}catch{return null;}
-}
-/* A post is live only when its publishAt has passed (seed data) and
-   any admin-store override is not draft/future-scheduled. */
-const isLive=(p,sp)=>isPostPublic(p)&&(!sp||sp.status==='published'||
-  (sp.status==='scheduled'&&(sp.publishAt||sp.scheduledAt)&&
-   new Date(sp.publishAt||sp.scheduledAt)<=new Date()));
+const isLive=p=>isPostPublic(p);
 
 const resolvedPostImage=p=>postImage(p);
 
-export function generateStaticParams(){return publicPosts().map(p=>({slug:p.slug}))}
-export async function generateMetadata({params}){const {slug}=await params;const p=posts.find(x=>x.slug===slug);if(!p||!isPostPublic(p))return{};
-  const sp=await storedPost(slug);
-  const title=sp?.seoTitle||sp?.title||p.title,desc=sp?.seoDescription||sp?.excerpt||p.excerpt;
+export async function generateStaticParams(){return (await publicPosts()).map(p=>({slug:p.slug}))}
+export async function generateMetadata({params}){const {slug}=await params;const p=(await loadPosts()).find(x=>x.slug===slug);if(!p||!isPostPublic(p))return{};
+  const title=p.seoTitle||p.title,desc=p.seoDescription||p.excerpt;
   const url=`${SITE}/${p.slug}`,img=resolvedPostImage(p);
   return {title,description:desc,alternates:{canonical:url},robots:{index:true,follow:true},
     openGraph:{type:'article',siteName:'Take Pets Care',locale:'en_US',url,title,description:desc,
@@ -46,17 +37,16 @@ const toc=[
 
 export default async function Post({params}){
   const {slug}=await params;
-  const p=posts.find(x=>x.slug===slug);
+  const p=(await loadPosts()).find(x=>x.slug===slug);
   if(!p) notFound();
-  const sp=await storedPost(slug);
-  if(!isLive(p,sp)) notFound();
-  const rawHtml=contentToHtml(sp?.content||p.content||'');
+  if(!isLive(p)) notFound();
+  const rawHtml=contentToHtml(p.content||'');
   const contentHtml=faqAccordion(rawHtml);
   const faqPairs=extractFaq(rawHtml);
   const headings=htmlHeadings(contentHtml);
   const rich=headings.length>0; // editor content with H2s drives body + TOC
   const tocItems=rich?headings:toc;
-  const pub=publicPosts();
+  const pub=await publicPosts();
   /* Slim card props only: full post objects would serialize content and
      internal keyword/research fields into the client slider payload. */
   const related=[...pub.filter(x=>x.slug!==p.slug&&x.cat===p.cat),...pub.filter(x=>x.slug!==p.slug&&x.cat!==p.cat)].map(slimPost);
@@ -85,10 +75,10 @@ export default async function Post({params}){
             :<>
           <section id="short-answer">
             <h2>The short answer</h2>
-            <p>{sp?.excerpt||p.excerpt}</p>
+            <p>{p.excerpt}</p>
             {contentHtml
               ?<div className="postContent" dangerouslySetInnerHTML={{__html:contentHtml}}/>
-              :p.body.map((t,i)=><p key={i}>{t}</p>)}
+              :(p.body||[]).map((t,i)=><p key={i}>{t}</p>)}
           </section>
 
           <section id="step-by-step">

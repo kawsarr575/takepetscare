@@ -43,10 +43,10 @@ const breadcrumbLd={
   ],
 };
 
-export default function AuthorPage(){
+export default async function AuthorPage(){
   // Every guide is published by Take Pets Care.
-  const authored=publicPosts();
-  const visibleCategories=visibleCategoriesFor();
+  const authored=await publicPosts();
+  const visibleCategories=await visibleCategoriesFor();
   return (
     <section className="author-wrap wrap">
       <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(orgLd)}}/>
