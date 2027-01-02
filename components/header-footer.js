@@ -34,6 +34,7 @@ export function Header(){
         </div>
         <Link href="/about-us">About</Link>
         <Link href="/contact">Contact Us</Link>
+        <a href="https://shop.takepetscare.com/">Shop</a>
         <span className="headerActions"><HeaderSearch/><ThemeToggle/></span>
       </nav>
     </div></header>
